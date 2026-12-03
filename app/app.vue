@@ -10,8 +10,8 @@ useHead({
 	],
 	meta: [
 		{ name: 'color-scheme', content: 'light dark' },
-		{ name: 'theme-color', content: '#e9ecf0', media: '(prefers-color-scheme: light)' },
-		{ name: 'theme-color', content: '#24272d', media: '(prefers-color-scheme: dark)' }
+		{ name: 'theme-color', content: '#f1f4f8', media: '(prefers-color-scheme: light)' },
+		{ name: 'theme-color', content: '#0f141d', media: '(prefers-color-scheme: dark)' }
 	]
 });
 
