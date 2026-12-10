@@ -45,7 +45,7 @@ function getGameType(): string {
       <img
         v-for="map in getMaps()"
         :key="map"
-        :src="`/images/stages/${map}.webp`"
+        :src="`/images/stages/${map}.svg`"
         :alt="$t(`stages.${map}`)"
         loading="lazy"
       >

@@ -9,7 +9,7 @@ const { mapId, gameMode } = defineProps<{
 <template>
   <figure class="stage sel">
     <img
-      :src="`/images/stages/${mapId}.webp`"
+      :src="`/images/stages/${mapId}.svg`"
       :alt="t(`stages.${mapId}`)"
       loading="lazy"
     >
