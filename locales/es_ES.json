@@ -537,5 +537,26 @@
 		"failed_title": "No se completó el inicio de sesión",
 		"failed": "Vuelve a OpenSplat y pulsa Iniciar sesión para intentarlo de nuevo.",
 		"back": "Volver a OpenSplat"
+	},
+	"live": {
+		"error": "Algunos datos no están disponibles. Se volverá a intentar automáticamente.",
+		"profile": "Mi perfil",
+		"online": "En línea",
+		"offline": "Sin conexión",
+		"unknown": "Nombre no disponible",
+		"tag": "Etiqueta en este dispositivo",
+		"stage": "Escenario favorito",
+		"history": "Historial de festivales · últimos 100 informes",
+		"equipment": "Equipo",
+		"weapon": "Arma",
+		"head": "Accesorio",
+		"clothes": "Ropa",
+		"shoes": "Calzado",
+		"upload": "Enviado",
+		"result": "Resultado",
+		"level": "Nivel",
+		"rank": "Código de rango",
+		"win": "Victoria",
+		"loss": "Derrota"
 	}
 }

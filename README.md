@@ -19,6 +19,8 @@ OpenSplat is OpenPak's replacement for Nintendo's SplatNet, the Splatoon 1 compa
 | Regular and Ranked Battle stages | `VSSetting.byaml` from BOSS (task `schdat2`, app `rjVlM7hUXPxmYQJh`), decrypted with the BOSS keys and cached for an hour |
 | Gatherings | Open sessions in the Splatoon title database (`matchmaking` schema), player names from the account server |
 | Friends | Signed in through openpak.org, by the account's Wii U PID; see [Deploy](docs/deploy.md) |
+| Profile | Local player tag, equipment usage and rank history from the last 100 signed-in Splatfest reports |
+| Splatfest | BOSS event calendar, Judd team totals and NEX individual rankings |
 
 ## Run
 

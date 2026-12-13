@@ -1,17 +1,13 @@
-import type { H3Event } from 'h3';
-
-export default cachedEventHandler(async (_) => {
-	logger.debug('Fetching matches');
+export default cachedEventHandler(async () => {
 	try {
 		const matches = await fetchMatches();
-		const pids = matches.map(m => m.participants).flat(1);
-		const pnids = await fetchPNIDs(pids);
-
-		return matches.map(element => ({ ...element, participants: element.participants.map(pid => pid in pnids ? pnids[pid]?.username : 'Unknown') }));
-	} catch {
-		return [];
+		const names = await fetchPNIDs(matches.flatMap(m => m.participants));
+		return matches.map(({ id, game_mode, participants, capacity }) => ({
+			id, game_mode, capacity,
+			participants: participants.map(pid => names[pid]?.username || names[pid]?.mii?.name || null)
+		}));
+	} catch (error) {
+		logger.error(error, 'Gatherings unavailable');
+		throw createError({ statusCode: 503 });
 	}
-}, {
-	maxAge: 60,
-	getKey: (event: H3Event) => event.path
-});
+}, { maxAge: 15, swr: false, getKey: () => 'open' });

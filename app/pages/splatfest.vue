@@ -10,11 +10,13 @@ useHead({
 
 const route = useRoute();
 const requested = computed(() => (route.query.id ? String(route.query.id) : ''));
-const { data, pending } = await useFetch<SplatfestView>('/api/splatfest', {
+const { data, pending, refresh, error } = await useFetch<SplatfestView>('/api/splatfest', {
 	server: true,
 	query: computed(() => (requested.value ? { id: requested.value } : {}))
 });
 
+useLive(() => void refresh(), 60);
+const schedule = computed(() => data.value?.schedule);
 const number = (n: number): string => n.toLocaleString(locale.value);
 const when = (iso: string | null): string => (iso ? new Date(iso).toLocaleString(locale.value) : '');
 
@@ -30,7 +32,22 @@ const teamClass = ['alpha', 'bravo'] as const;
     </p>
 
     <p
-      v-if="pending"
+      v-if="error || (data && (!data.juddAvailable || !data.nexAvailable || !data.scheduleAvailable))"
+      role="status"
+    >
+      {{ t('live.error') }}
+    </p>
+    <article
+      v-if="schedule"
+      class="card team"
+    >
+      <h2>{{ schedule.teams.join(' vs ') }}</h2>
+      <p>{{ when(schedule.start) }} – {{ when(schedule.end) }}</p>
+      <p>{{ schedule.stages.map(id => t('stages.' + id)).join(' · ') }}</p>
+      <p>{{ t('live.result') }} · {{ when(schedule.result) }}</p>
+    </article>
+    <p
+      v-if="pending && !data"
       class="empty"
     >
       {{ $t('loading') }}
@@ -98,7 +115,7 @@ const teamClass = ['alpha', 'bravo'] as const;
               :class="teamClass[team.team]"
             >
               <h3>
-                {{ $t(teamNames[team.team] ?? 'fest.alpha') }}
+                {{ schedule?.id === data.selected ? schedule.teams[team.team] : $t(teamNames[team.team] ?? 'fest.alpha') }}
                 <span
                   v-if="data.judd.leader === team.team"
                   class="badge ok"
@@ -136,7 +153,13 @@ const teamClass = ['alpha', 'bravo'] as const;
         <h2>{{ $t('fest.nex') }}</h2>
         <p>{{ $t('fest.nex_hint') }}</p>
         <div
-          v-if="!data.nex || data.nex.players === 0"
+          v-if="!data.nexAvailable"
+          class="empty"
+        >
+          {{ t('live.error') }}
+        </div>
+        <div
+          v-else-if="!data.nex || data.nex.players === 0"
           class="card empty-card"
         >
           <p>{{ $t('fest.nex_none') }}</p>
@@ -151,7 +174,7 @@ const teamClass = ['alpha', 'bravo'] as const;
             class="card team"
             :class="teamClass[team]"
           >
-            <h3>{{ $t(teamNames[team] ?? 'fest.alpha') }}</h3>
+            <h3>{{ schedule?.id === data.selected ? schedule.teams[team] : $t(teamNames[team] ?? 'fest.alpha') }}</h3>
             <dl>
               <dt>{{ $t('fest.votes') }}</dt>
               <dd>{{ number(data.nex.votes[team] ?? 0) }}</dd>
@@ -160,6 +183,17 @@ const teamClass = ['alpha', 'bravo'] as const;
             </dl>
           </article>
         </div>
+        <ol
+          v-if="data.nex?.leaders.length"
+          class="card team"
+        >
+          <li
+            v-for="(row,i) in data.nex.leaders"
+            :key="i"
+          >
+            {{ row.name || t('live.unknown') }} · {{ t(teamNames[row.team] ?? 'fest.alpha') }} · {{ number(row.score) }}
+          </li>
+        </ol>
       </section>
     </template>
   </div>

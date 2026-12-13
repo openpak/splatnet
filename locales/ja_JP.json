@@ -537,5 +537,26 @@
 		"failed_title": "ログインが完了しませんでした",
 		"failed": "OpenSplatに戻り、ログインをもう一度お試しください。",
 		"back": "OpenSplatに戻る"
+	},
+	"live": {
+		"error": "一部のデータを取得できません。自動的に再試行します。",
+		"profile": "プロフィール",
+		"online": "オンライン",
+		"offline": "オフライン",
+		"unknown": "名前を取得できません",
+		"tag": "この端末のプレイヤータグ",
+		"stage": "お気に入りのステージ",
+		"history": "フェス履歴・直近100件",
+		"equipment": "装備",
+		"weapon": "ブキ",
+		"head": "アタマ",
+		"clothes": "フク",
+		"shoes": "クツ",
+		"upload": "送信日時",
+		"result": "結果",
+		"level": "ランク",
+		"rank": "ウデマエコード",
+		"win": "勝利",
+		"loss": "敗北"
 	}
 }

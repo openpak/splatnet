@@ -26,6 +26,7 @@ export type JuddFest = {
 // they uploaded through UploadCompetitionRankingScore.
 export type NexFest = {
 	festId: number;
+	leaders: { name: string | null; score: number; team: number }[];
 	votes: [number, number];
 	wins: [number, number];
 	players: number;
@@ -43,4 +44,7 @@ export type SplatfestView = {
 	judd: JuddFest | null;
 	nex: NexFest | null;
 	juddAvailable: boolean;
+	nexAvailable: boolean;
+	scheduleAvailable: boolean;
+	schedule: { id: number; start: string; end: string; result: string; stages: number[]; teams: string[] } | null;
 };

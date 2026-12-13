@@ -1,8 +1,6 @@
 export interface Match {
 	id: string;
-	started_time: Date;
-	participants: [number];
-	owner_pid: number;
+	participants: number[];
 	game_mode: number;
-	flags: number;
+	capacity: number;
 }

@@ -15,15 +15,18 @@ export default defineEventHandler(async (event): Promise<FriendsResponse> => {
 	try {
 		const friends = await fetchFriends(session.pid);
 		const pids = friends.map(friend => friend.nnaInfo?.principalBasicInfo?.pid ?? 0).filter(pid => pid > 0);
-		const accounts = await fetchPNIDs(pids);
+		const [accounts, matches] = await Promise.all([fetchPNIDs(pids), fetchMatches().catch(() => [])]);
+		const presence = new Map(friends.map(f => [f.nnaInfo?.principalBasicInfo?.pid, f.presence]));
 
 		return {
 			linked: true,
 			friends: pids.map(pid => ({
 				pid,
-				name: accounts[pid]?.mii?.name ??
-					friends.find(friend => friend.nnaInfo?.principalBasicInfo?.pid === pid)?.nnaInfo?.principalBasicInfo?.mii?.name ??
-					accounts[pid]?.username ??
+				online: presence.get(pid)?.online ?? null,
+				gathering: matches.find(m => m.participants.includes(pid))?.id,
+				name: accounts[pid]?.mii?.name ||
+					friends.find(friend => friend.nnaInfo?.principalBasicInfo?.pid === pid)?.nnaInfo?.principalBasicInfo?.mii?.name ||
+					accounts[pid]?.username ||
 					''
 			})).filter(friend => friend.name)
 		};

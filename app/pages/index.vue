@@ -10,17 +10,17 @@ useHead({
 	]
 });
 
-const { data: stages, pending: stagesPending } = await useFetch<Settings>('/api/stages', { server: true });
-const { data: matches, pending: matchesPending } = await useFetch<Match[]>('/api/matches', { server: true });
+const { data: stages, pending: stagesPending, error: stagesError, refresh: refreshStages } = await useFetch<Settings>('/api/stages', { server: true });
+const { data: matches, pending: matchesPending, error: matchesError, refresh: refreshMatches } = await useFetch('/api/matches', { server: true });
 const { data: session } = await useSession();
-const { data: friends, error: friendsError } = await useFetch<FriendsResponse>('/api/friends', {
+const { data: friends, error: friendsError, refresh: refreshFriends } = await useFetch<FriendsResponse>('/api/friends', {
 	key: 'friends',
 	server: false, // never hold the page up on the friends service
 	headers: useRequestHeaders(['cookie']),
 	immediate: !!session.value?.signedIn
 });
 
-type Tab = 'regular' | 'ranked' | 'gatherings' | 'friends';
+type Tab = 'regular' | 'ranked' | 'gatherings' | 'friends' | 'profile';
 const route = useRoute();
 const tab = ref<Tab>(route.query.tab === 'friends' && session.value?.signedIn ? 'friends' : 'regular');
 const tabs = computed<{ id: Tab; label: string }[]>(() => {
@@ -30,9 +30,27 @@ const tabs = computed<{ id: Tab; label: string }[]>(() => {
 		{ id: 'gatherings', label: t('titles.gatherings') }
 	];
 	if (session.value?.signedIn) {
-		list.push({ id: 'friends', label: t('titles.friends') });
+		list.push({ id: 'friends', label: t('titles.friends') }, { id: 'profile', label: t('live.profile') });
 	}
 	return list;
+});
+
+useLive(() => {
+	void refreshStages();
+	if (tab.value === 'gatherings') {
+		void refreshMatches();
+	}
+	if (tab.value === 'friends') {
+		void refreshFriends();
+	}
+});
+watch(tab, (value) => {
+	if (value === 'gatherings') {
+		void refreshMatches();
+	}
+	if (value === 'friends') {
+		void refreshFriends();
+	}
 });
 
 const time = (d: Date): string => d.toLocaleString(locale.value, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
@@ -44,7 +62,8 @@ function span(phase: Phase): string {
 }
 
 function isNow(phase: Phase): boolean {
-	return new Date(phase.Date).getTime() <= Date.now();
+	const start = Date.parse(phase.Date);
+	return start <= Date.now() && Date.now() < start + Number(phase.Time) * 3600000;
 }
 
 const hasStages = computed(() => !!stages.value?.Phases?.length);
@@ -100,7 +119,13 @@ const hasStages = computed(() => !!stages.value?.Phases?.length);
       :aria-labelledby="`tab-${mode}`"
     >
       <p
-        v-if="stagesPending"
+        v-if="stagesError"
+        class="card empty-card"
+      >
+        {{ t('live.error') }}
+      </p>
+      <p
+        v-else-if="stagesPending && !stages"
         class="empty"
       >
         {{ $t('loading') }}
@@ -146,7 +171,13 @@ const hasStages = computed(() => !!stages.value?.Phases?.length);
       aria-labelledby="tab-gatherings"
     >
       <p
-        v-if="matchesPending"
+        v-if="matchesError"
+        class="card empty-card"
+      >
+        {{ t('live.error') }}
+      </p>
+      <p
+        v-else-if="matchesPending && !matches"
         class="empty"
       >
         {{ $t('loading') }}
@@ -163,7 +194,8 @@ const hasStages = computed(() => !!stages.value?.Phases?.length);
           :id="match.id"
           :key="match.id"
           :game-mode="Number(match.game_mode)"
-          :players="(match.participants as unknown as string[])"
+          :players="match.participants"
+          :capacity="match.capacity"
           :stages="stages?.Phases"
         />
       </div>
@@ -210,8 +242,28 @@ const hasStages = computed(() => !!stages.value?.Phases?.length);
           :key="friend.pid"
         >
           {{ friend.name }}
+          <span
+            v-if="friend.gathering"
+            class="badge ok"
+          >{{ t('matches.gathering') }} #{{ friend.gathering }}</span>
+          <span
+            v-else-if="friend.online !== null"
+            class="badge"
+            :class="{ ok: friend.online }"
+          >{{ t(friend.online ? 'live.online' : 'live.offline') }}</span>
         </li>
       </ul>
+    </section>
+    <section
+      v-if="session?.signedIn && tab === 'profile'"
+      id="panel-profile"
+      role="tabpanel"
+      aria-labelledby="tab-profile"
+    >
+      <PlayerProfile
+        :name="session.name"
+        :linked="session.linked"
+      />
     </section>
   </div>
 </template>

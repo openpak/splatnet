@@ -537,5 +537,26 @@
 		"failed_title": "Sign-in did not finish",
 		"failed": "Go back to OpenSplat and press Sign in to try again.",
 		"back": "Back to OpenSplat"
+	},
+	"live": {
+		"error": "Some data is unavailable. Retrying automatically.",
+		"profile": "My profile",
+		"online": "Online",
+		"offline": "Offline",
+		"unknown": "Name unavailable",
+		"tag": "Player tag on this device",
+		"stage": "Favorite stage",
+		"history": "Splatfest history · last 100 reports",
+		"equipment": "Equipment",
+		"weapon": "Weapon",
+		"head": "Headgear",
+		"clothes": "Clothing",
+		"shoes": "Shoes",
+		"upload": "Uploaded",
+		"result": "Result",
+		"level": "Level",
+		"rank": "Rank code",
+		"win": "Win",
+		"loss": "Loss"
 	}
 }

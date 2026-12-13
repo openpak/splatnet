@@ -1,39 +1,28 @@
 <script setup lang="ts">
-const { id, gameMode, players, stages = [] } = defineProps<{
+const { id, gameMode, players, capacity, stages = [] } = defineProps<{
 	id: string;
 	gameMode: number;
-	players: string[];
+	players: (string | null)[];
+	capacity: number;
 	stages?: Phase[];
 }>();
 
 const RANKED = 1;
 const SQUAD = 4;
-const SLOTS = 8;
 
 function isRanked(): boolean {
 	return gameMode === RANKED || gameMode === SQUAD;
 }
 
 function getMaps(): string[] {
+	if (![0, RANKED, SQUAD].includes(gameMode)) {
+		return [];
+	}
 	const phase = stages?.[0];
 	const maps: Stage[] | undefined = isRanked() ? phase?.GachiStages : phase?.RegularStages;
 	return (maps ?? []).map(map => map.MapID.toString());
 }
 
-function getGameType(): string {
-	switch (gameMode) {
-		case 0:
-			return 'cPnt';
-		case 1:
-			return 'cVgl';
-		case 2:
-			return 'cVar';
-		case 3:
-			return 'cVlf';
-		default:
-			return 'cNone';
-	}
-}
 </script>
 
 <template>
@@ -54,17 +43,17 @@ function getGameType(): string {
       <h3>{{ $t('matches.gathering') }} #{{ id }}</h3>
       <p class="meta">
         <span
-          v-if="getGameType() !== 'cNone'"
+          v-if="[0,1,2,3,4,12].includes(gameMode)"
           class="badge"
-        >{{ $t(`modes.${getGameType()}`) }}</span>
-        <span class="badge">{{ players.length }} / {{ SLOTS }} {{ $t('page.players') }}</span>
+        >{{ gameMode === 12 ? $t('fest.pick') : $t('games.' + gameMode) }}</span>
+        <span class="badge">{{ players.length }} / {{ capacity }} {{ $t('page.players') }}</span>
       </p>
       <ul class="roster">
         <li
-          v-for="name in players"
-          :key="name"
+          v-for="(name, index) in players"
+          :key="index"
         >
-          {{ name }}
+          {{ name || $t('live.unknown') }}
         </li>
       </ul>
     </div>
