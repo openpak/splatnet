@@ -52,10 +52,12 @@ const hasStages = computed(() => !!stages.value?.Phases?.length);
 
 <template>
   <div class="wrap page">
-    <h1>OpenSplat</h1>
-    <p class="lede">
-      {{ $t('page.lede') }}
-    </p>
+    <div class="relay-intro">
+      <h1>OpenSplat</h1>
+      <p class="lede">
+        {{ $t('page.lede') }}
+      </p>
+    </div>
 
     <div
       class="tabs"

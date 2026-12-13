@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 240">
+<defs>
+ <linearGradient id="jade" x2=".35" y2="1"><stop stop-color="#20b9ad"/><stop offset="1" stop-color="#00716e"/></linearGradient>
+ <linearGradient id="shell" x2=".15" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dce8f0"/></linearGradient>
+ <radialGradient id="shade"><stop stop-color="#142938" stop-opacity=".19"/><stop offset="1" stop-color="#142938" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="211" cy="211" rx="163" ry="15" fill="url(#shade)"/>
+<circle cx="210" cy="120" r="110" fill="#53d3c4" opacity=".16"/>
+<circle cx="210" cy="120" r="154" fill="none" stroke="#007d79" stroke-opacity=".18"/>
+<g transform="rotate(-14 210 120)">
+ <path fill="url(#jade)" d="M96 68H266V154a16 16 0 0 1-32 0v-8a11 11 0 0 0-22 0v44a16 16 0 0 1-32 0v-32a12 12 0 0 0-24 0 14 14 0 0 1-28 0v-23a9 9 0 0 0-18 0 7 7 0 0 1-14 0Z"/>
+ <path d="M249 67H292Q310 67 310 85V101Q310 116 296 116H275Q261 116 261 130V155" fill="none" stroke="#b0cad6" stroke-width="13" stroke-linecap="round"/>
+ <path d="M249 67H292Q310 67 310 85V101Q310 116 296 116H275Q261 116 261 130V155" fill="none" stroke="#142938" stroke-width="10" stroke-linecap="round"/>
+ <rect x="245" y="142" width="33" height="78" rx="15" fill="#985039"/>
+ <rect x="86" y="32" width="186" height="67" rx="22" fill="url(#shell)"/>
+ <rect x="97" y="42" width="154" height="13" rx="6" fill="white"/>
+ <ellipse cx="263" cy="66" rx="14" ry="31" fill="#b0cad6"/>
+ <ellipse cx="263" cy="66" rx="6" ry="13" fill="#142938"/>
+ <circle cx="60" cy="118" r="11" fill="#007d79"/><circle cx="76" cy="158" r="6" fill="#007d79"/>
+</g>
+</svg>

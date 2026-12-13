@@ -2,16 +2,16 @@
 useHead({
 	htmlAttrs: { lang: 'en' },
 	link: [
-		{ rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
-		{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-		{ rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
-		{ rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon-192.png' },
-		{ rel: 'icon', type: 'image/png', sizes: '512x512', href: '/icon-512.png' }
+		{ rel: 'icon', href: '/favicon.ico?v=relay', sizes: '32x32' },
+		{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=relay' },
+		{ rel: 'apple-touch-icon', href: '/apple-touch-icon.png?v=relay' },
+		{ rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon-192.png?v=relay' },
+		{ rel: 'icon', type: 'image/png', sizes: '512x512', href: '/icon-512.png?v=relay' }
 	],
 	meta: [
 		{ name: 'color-scheme', content: 'light dark' },
-		{ name: 'theme-color', content: '#f1f4f8', media: '(prefers-color-scheme: light)' },
-		{ name: 'theme-color', content: '#0f141d', media: '(prefers-color-scheme: dark)' }
+		{ name: 'theme-color', content: '#f5f7f9', media: '(prefers-color-scheme: light)' },
+		{ name: 'theme-color', content: '#0b1c29', media: '(prefers-color-scheme: dark)' }
 	]
 });
 
@@ -32,7 +32,7 @@ const initial = computed(() => (session.value?.name || '?').trim().charAt(0).toU
         href="/"
         class="brand"
       ><img
-        src="/opensplat.svg"
+        src="/opensplat.svg?v=relay"
         alt=""
         width="32"
         height="32"
@@ -88,7 +88,7 @@ const initial = computed(() => (session.value?.name || '?').trim().charAt(0).toU
           href="/"
           class="brand"
         ><img
-          src="/opensplat.svg"
+          src="/opensplat.svg?v=relay"
           alt=""
           width="28"
           height="28"
