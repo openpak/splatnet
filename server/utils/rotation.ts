@@ -5,6 +5,7 @@ import * as xml2js from 'xml2js';
 import { decryptWiiU } from '@pretendonetwork/boss-crypto';
 import { BYAML } from '@pretendonetwork/nintendo-files';
 import { upcoming } from '~~/shared/rotation';
+import { teamNames } from '~~/shared/festival';
 import type { BossFile } from '~~/shared/types/boss';
 const config = useRuntimeConfig();
 
@@ -205,6 +206,6 @@ export async function fetchFestival(): Promise<SplatfestView['schedule']> {
 	return {
 		id: Number(fest.FestivalId), start: String(Start), end: String(End), result: String(Result),
 		stages: fest.Stages.map((s: Stage) => s.MapID) as number[],
-		teams: fest.Teams.map((team: { ShortName: { USen: string } }) => team.ShortName.USen) as string[]
+		teams: teamNames(fest.Teams)
 	};
 }

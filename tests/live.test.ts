@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { upcoming } from '../shared/rotation.ts';
+import { teamNames } from '../shared/festival.ts';
 import { usage } from '../shared/stats.ts';
 import type { Phase } from '../shared/types/settings';
 import type { Battle } from '../shared/types/history';
@@ -22,4 +23,10 @@ it('groups equipment by ID and counts each reported battle once', () => {
 	assert.deepEqual(usage(results, 'weapon'), [{ id: 101, games: 2, wins: 1, paint: 800 }]);
 	assert.equal(usage(results, 'shoes').length, 2);
 	assert.deepEqual(usage(results, 'head'), []);
+});
+
+it('ignores the neutral ink colour after the two competitors', () => {
+	const teams = [{ ShortName: { USen: 'Dawn' } }, { ShortName: { EUen: 'Dusk' } }, { Color: '1,1,1,1' }];
+	assert.deepEqual(teamNames(teams), ['Dawn', 'Dusk']);
+	assert.throws(() => teamNames([]));
 });

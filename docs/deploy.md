@@ -67,3 +67,14 @@ seven days after the result time. The festival picker keeps older results
 from Judd and NEX. Rankings display the top ten individual scores.
 Gatherings expose only names, mode, capacity and ID for open, registered,
 non-password, non-private lobbies. Unavailable names use a placeholder.
+
+Grant the companion role these reads in the Splatoon title database after NEX
+has created the ranking tables. No read access to app_data is needed.
+
+```sql
+GRANT USAGE ON SCHEMA ranking_splatoon TO splatnet;
+GRANT SELECT (splatfest_id, team_id, score, uploader_pid)
+  ON ranking_splatoon.user_scores TO splatnet;
+GRANT SELECT (splatfest_id, team_id, team_score)
+  ON ranking_splatoon.results TO splatnet;
+```
