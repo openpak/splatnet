@@ -24,6 +24,8 @@ OpenSplat is OpenPak's replacement for Nintendo's SplatNet, the Splatoon 1 compa
 
 ## Run
 
+Use Node.js 22.23.4 or newer in the 22.x line. Run `npm ci`, `npm test` and `npm run build` after dependency changes. Recheck the transitive version overrides when updating Nuxt and its localization module.
+
 ```sh
 cp example.env .env   # fill it in first
 npm ci
