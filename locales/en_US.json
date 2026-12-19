@@ -34,7 +34,8 @@
 		"cPnt": "Turf War",
 		"cVar": "Splat Zones",
 		"cVlf": "Tower Control",
-		"cVgl": "Rainmaker"
+		"cVgl": "Rainmaker",
+		"cVcl": "Clam Blitz"
 	},
 	"games": {
 		"0": "Turf War",
@@ -477,6 +478,7 @@
 		"getstarted": "Get started",
 		"register": "Create account",
 		"splatfest": "Splatfest",
+		"splatoon2": "Splatoon 2",
 		"signin": "Sign in",
 		"signout": "Sign out",
 		"account": "Your friends"
@@ -558,5 +560,74 @@
 		"rank": "Rank code",
 		"win": "Win",
 		"loss": "Loss"
+	},
+	"s2": {
+		"title": "Splatoon 2",
+		"lede": "Live stage rotations, Salmon Run shifts, League Battle rankings, X Power leaderboards and Splatfest results for Splatoon 2 on OpenPak.",
+		"tabs": {
+			"rotations": "Rotations",
+			"salmon": "Salmon Run",
+			"league": "League Battle",
+			"xpower": "X Power",
+			"splatfest": "Splatfest"
+		},
+		"rotations_off": "Splatoon 2 schedules are not connected right now.",
+		"rotations_off_hint": "Rotations and Salmon Run shifts appear here when the BCAT schedule service is connected.",
+		"salmon_none": "No Salmon Run shifts scheduled right now.",
+		"salmon_none_hint": "Upcoming shifts appear here as soon as the next Salmon Run rotation is published.",
+		"open_now": "Open",
+		"random_weapon": "Random",
+		"all_modes": "All",
+		"league_pair": "Pair",
+		"league_team": "Team",
+		"nex_off": "Splatoon 2 rankings are not connected right now.",
+		"nex_off_hint": "League Battle, X Power and Splatfest standings appear here when the Splatoon 2 server is connected.",
+		"league_none": "No League Battle rankings yet.",
+		"league_none_hint": "Finish a Pair or Team League Battle rotation in Splatoon 2 to appear on the leaderboard.",
+		"rotation_id": "Rotation {id}",
+		"col_rank": "Rank",
+		"col_team": "Team",
+		"col_player": "Player",
+		"col_best_power": "Best Power",
+		"col_current_power": "Current",
+		"col_xpower": "X Power",
+		"team_tag": "Team #{id} ({count})",
+		"xpower_none": "No X Power rankings yet.",
+		"xpower_none_hint": "Finish X Rank matches in Splatoon 2 to appear on the Top 500 leaderboard.",
+		"season_id": "Season {id}",
+		"clout": "Clout"
+	},
+	"s2_stages": {
+		"0": "The Reef",
+		"1": "Musselforge Fitness",
+		"2": "Starfish Mainstage",
+		"3": "Sturgeon Shipyard",
+		"4": "Inkblot Art Academy",
+		"5": "Humpback Pump Track",
+		"6": "Manta Maria",
+		"7": "Port Mackerel",
+		"8": "Moray Towers",
+		"9": "Snapper Canal",
+		"10": "Kelp Dome",
+		"11": "Blackbelly Skatepark",
+		"12": "Shellendorf Institute",
+		"13": "MakoMart",
+		"14": "Walleye Warehouse",
+		"15": "Arowana Mall",
+		"16": "Camp Triggerfish",
+		"17": "Piranha Pit",
+		"18": "Goby Arena",
+		"19": "New Albacore Hotel",
+		"20": "Wahoo World",
+		"21": "Ancho-V Games",
+		"22": "Skipper Pavilion",
+		"9999": "Shifty Station"
+	},
+	"s2_coop_stages": {
+		"5000": "Spawning Grounds",
+		"5001": "Marooner's Bay",
+		"5002": "Lost Outpost",
+		"5003": "Salmonid Smokeyard",
+		"5004": "Ruins of Ark Polaris"
 	}
 }

@@ -34,7 +34,8 @@
 		"cPnt": "Territorial",
 		"cVar": "Pintazonas",
 		"cVlf": "Torreón",
-		"cVgl": "Pez dorado"
+		"cVgl": "Pez dorado",
+		"cVcl": "Asalto Almeja"
 	},
 	"games": {
 		"0": "Territorial",
@@ -477,6 +478,7 @@
 		"getstarted": "Empezar",
 		"register": "Crear cuenta",
 		"splatfest": "Festival del Splat",
+		"splatoon2": "Splatoon 2",
 		"signin": "Iniciar sesión",
 		"signout": "Cerrar sesión",
 		"account": "Tus amigos"
@@ -558,5 +560,74 @@
 		"rank": "Código de rango",
 		"win": "Victoria",
 		"loss": "Derrota"
+	},
+	"s2": {
+		"title": "Splatoon 2",
+		"lede": "Rotaciones de escenarios, turnos de Salmon Run, clasificaciones de Combate en liga, poder X y resultados de festivales para Splatoon 2 en OpenPak.",
+		"tabs": {
+			"rotations": "Rotaciones",
+			"salmon": "Salmon Run",
+			"league": "Combate en liga",
+			"xpower": "Poder X",
+			"splatfest": "Festival"
+		},
+		"rotations_off": "Los horarios de Splatoon 2 no están conectados ahora mismo.",
+		"rotations_off_hint": "Las rotaciones y turnos de Salmon Run aparecerán aquí cuando se conecte el servicio BCAT.",
+		"salmon_none": "No hay turnos de Salmon Run programados ahora mismo.",
+		"salmon_none_hint": "Los próximos turnos aparecerán aquí en cuanto se publique la siguiente rotación de Salmon Run.",
+		"open_now": "Abierto",
+		"random_weapon": "Aleatoria",
+		"all_modes": "Todos",
+		"league_pair": "Pareja",
+		"league_team": "Equipo",
+		"nex_off": "Las clasificaciones de Splatoon 2 no están conectadas ahora mismo.",
+		"nex_off_hint": "Las clasificaciones de Liga, Poder X y Festival aparecerán aquí cuando se conecte el servidor de Splatoon 2.",
+		"league_none": "Aún no hay clasificaciones de Combate en liga.",
+		"league_none_hint": "Completa una rotación de Combate en liga en pareja o equipo en Splatoon 2 para aparecer aquí.",
+		"rotation_id": "Rotación {id}",
+		"col_rank": "Puesto",
+		"col_team": "Equipo",
+		"col_player": "Jugador",
+		"col_best_power": "Mejor poder",
+		"col_current_power": "Actual",
+		"col_xpower": "Poder X",
+		"team_tag": "Equipo #{id} ({count})",
+		"xpower_none": "Aún no hay clasificaciones de Poder X.",
+		"xpower_none_hint": "Completa combates de Rango X en Splatoon 2 para aparecer en el Top 500.",
+		"season_id": "Temporada {id}",
+		"clout": "Contribución"
+	},
+	"s2_stages": {
+		"0": "Arrecife",
+		"1": "Gimnasio Mejillón",
+		"2": "Auditorio Erizo",
+		"3": "Astillero Beluga",
+		"4": "Instituto Coralino",
+		"5": "Trazado Rodaballo",
+		"6": "Corbeta Corvina",
+		"7": "Puerto Jurel",
+		"8": "Torres Merluza",
+		"9": "Canal Cormorán",
+		"10": "Jardín Botánico",
+		"11": "Parque Lubina",
+		"12": "Galería Raspa",
+		"13": "Ultramarinos Orca",
+		"14": "Almacén Rodaballo",
+		"15": "Plazuela del Calamar",
+		"16": "Campamento Arowana",
+		"17": "Cantera Tintorera",
+		"18": "Estadio Chicharro",
+		"19": "Hotel Nuevo Atún",
+		"20": "Pirañalandia",
+		"21": "Estudios Esturión",
+		"22": "Pabellón Caviar",
+		"9999": "Área Mutante"
+	},
+	"s2_coop_stages": {
+		"5000": "Presa Salmón",
+		"5001": "Bahía Deriva",
+		"5002": "Caserío Salitre",
+		"5003": "Ahumadero Salmón",
+		"5004": "Ruinas del Arca Polaris"
 	}
 }

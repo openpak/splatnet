@@ -1,12 +1,12 @@
 # OpenPak OpenSplat
 
-OpenSplat is OpenPak's replacement for Nintendo's SplatNet, the Splatoon 1 companion service for the Wii U.
+OpenSplat is OpenPak's companion web service for Splatoon (Wii U) and Splatoon 2 (Nintendo Switch).
 
 | | |
 | --- | --- |
-| Network | Wii U |
-| Role | Web site: stage rotations, active matches, player tags |
-| Depends on | [`nn-boss`](https://github.com/openpak/nn-boss), [`nn-account`](https://github.com/openpak/nn-account), [`nn-friends`](https://github.com/openpak/nn-friends), the Splatoon title database ([`nex`](https://github.com/openpak/nex)) |
+| Network | Wii U and Nintendo Switch |
+| Role | Web site: stage rotations, Salmon Run shifts, League Battle & X Power rankings, Splatfest results, active matches, player tags |
+| Depends on | [`nn-boss`](https://github.com/openpak/nn-boss), [`nn-account`](https://github.com/openpak/nn-account), [`nn-friends`](https://github.com/openpak/nn-friends), the Splatoon title database ([`nex`](https://github.com/openpak/nex)); optional [`switch-nex`](https://github.com/openpak/switch-nex) and [`news`](https://github.com/openpak/news) (`bcatserve`) for Splatoon 2 |
 | Image | `ghcr.io/openpak/splatnet` |
 | Public host | `splat.openpak.org` |
 | Based on | [Pretendo `Splatoon-Website`](https://github.com/PretendoNetwork/Splatoon-Website) (AGPL-3.0) |
@@ -21,6 +21,7 @@ OpenSplat is OpenPak's replacement for Nintendo's SplatNet, the Splatoon 1 compa
 | Friends | Signed in through openpak.org, by the account's Wii U PID; see [Deploy](docs/deploy.md) |
 | Profile | Local player tag, equipment usage and rank history from the last 100 signed-in Splatfest reports |
 | Splatfest | BOSS event calendar, Judd team totals and NEX individual rankings |
+| Splatoon 2 (`/splatoon2`) | Stage rotations & Salmon Run shifts (`bcatserve` `/api/v1/s2/schedules.json`), plus League Battle rankings, X Power Top 500, and Splatfest results (`switch-nex` `/api/v1/{league,xpower,fests}.json`) |
 
 ## Run
 

@@ -53,6 +53,12 @@ const initial = computed(() => (session.value?.name || '?').trim().charAt(0).toU
         >
           {{ $t('nav.splatfest') }}
         </NuxtLink>
+        <NuxtLink
+          to="/splatoon2"
+          :aria-current="route.path === '/splatoon2' ? 'page' : undefined"
+        >
+          {{ $t('nav.splatoon2') }}
+        </NuxtLink>
       </nav>
       <div
         v-if="session?.enabled"
@@ -121,6 +127,11 @@ const initial = computed(() => (session.value?.name || '?').trim().charAt(0).toU
           <li>
             <NuxtLink to="/splatfest">
               {{ $t('nav.splatfest') }}
+            </NuxtLink>
+          </li>
+          <li>
+            <NuxtLink to="/splatoon2">
+              {{ $t('nav.splatoon2') }}
             </NuxtLink>
           </li>
         </ul>

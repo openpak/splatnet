@@ -63,6 +63,8 @@ export default defineNuxtConfig({
 			sessionKey: ''
 		},
 		juddURL: '',
+		s2NexURL: '',
+		s2BcatURL: '',
 		postgresURI: '',
 		maxResponse: 12,
 		fileCacheDir: './',

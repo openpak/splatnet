@@ -260,3 +260,18 @@ select.pillselect { display: none; width: 100%; min-height: 46px; margin: 0; pad
   }
   .relay-intro h1 { font-size: clamp(1.75rem, 8vw, 2.5rem); }
 }
+
+/* Splatoon 2 companion panels */
+.s2-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 18px; }
+.s2-mode-card { padding: 18px 20px; }
+.s2-mode-card h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; }
+.s2-rule { margin: 0 0 12px; font-family: var(--font-ui); font-weight: 700; color: var(--accent); font-size: .95rem; }
+.s2-stage-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.s2-stage-list li { padding: 8px 12px; border-radius: 10px; background: var(--paper-2); border: 1px solid var(--line); font-weight: 600; }
+.s2-filters { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 20px; }
+.s2-table-wrap { overflow-x: auto; }
+.s2-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.s2-table th, .s2-table td { padding: 11px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+.s2-table tr:last-child td { border-bottom: 0; }
+.s2-table th { font-family: var(--font-ui); font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--paper-2); }
+.s2-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
