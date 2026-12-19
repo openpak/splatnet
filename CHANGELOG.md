@@ -3,6 +3,14 @@
 Note: the early history below is the upstream project (Pretendo Splatoon-Website);
 OpenPak work starts at the port/fork commit.
 
+## v0.8.2 — 2026-12-19
+
+- **Splatoon 3 GesoTown & OpenPak Rewards Gear Shop (`/splatoon3?tab=shop`, `openpak/prds#616`):** added the GesoTown & Rewards tab to `/splatoon3` with six deterministic 2-hour rotating GesoTown Daily Drops and the 9-item Splatoon 3 OpenPak Rewards gear catalog, backed by `/api/s3/shop` and `/api/s3/shop/order` (`POST`/`DELETE`) wired to `openpak-splatoon-3` (`/internal/v1/s3/gesotown/{pid}`) and `openpak-rewards` (`/v1/catalog?kind=game_cosmetic`, `/internal/v1/adapter/{shop,redeem}`), with full `en_US`/`es_ES`/`ja_JP` translations.
+
+## v0.8.1 — 2026-12-19
+
+- Build multi-arch release images natively on `ubuntu-24.04` (`amd64`) and `ubuntu-24.04-arm` (`arm64`) runners in `.github/workflows/release.yml`, avoiding QEMU `SIGILL` during Vite bundling.
+
 ## v0.8.0 — 2026-12-19
 
 - **Splatoon 3 companion page (`/splatoon3`, `openpak/prds#614`):** added `/splatoon3` with five tabs (Stage Rotations for Regular/Anarchy Series/Anarchy Open/X Battle, Salmon Run / Big Run / Eggstra Work shifts, Challenges, Leaderboards + Big Run global Golden Egg counters, and Splatfest standings), cached server APIs (`/api/s3/{schedule,fests,leaderboards}`) wired to `PN_SPLATOON_WEBSITE_S3_NPLN_URL` (`openpak-splatoon-3`), full `en_US`/`es_ES`/`ja_JP` translations for all 26 VS stages, 7 Salmon Run stages, 7 Big Run stages, and 4 King Salmonids, and graceful degradation when unset.

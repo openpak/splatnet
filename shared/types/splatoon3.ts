@@ -103,3 +103,53 @@ export type S3LeaderboardsResponse = {
 	charts: S3LeaderboardChart[];
 	globalCounters: S3GlobalCounter[];
 };
+
+export type S3GesoTownOrder = {
+	gear_kind: number; // 0=Head, 1=Clothes, 2=Shoes
+	gear_id: number;
+	main_skill: number;
+	price: number;
+	source?: string;
+	label?: string;
+	ordered_at?: number;
+};
+
+export type S3GesoTownStatus = {
+	pid: number;
+	uid: string;
+	order: S3GesoTownOrder | null;
+};
+
+export type S3GesoTownOffer = {
+	offer_id: string;
+	name: string;
+	brand: string;
+	gear_kind: number;
+	gear_id: number;
+	main_skill: number;
+	price: number;
+	ends_at: string;
+};
+
+export type S3RewardsGearItem = {
+	item: string;
+	game_ref: string;
+	slot: string;
+	name: string;
+	price: number;
+	owned: boolean;
+	gear_kind: number;
+	gear_id: number;
+	main_skill: number;
+};
+
+export type S3ShopResponse = {
+	signedIn: boolean;
+	switchLinked: boolean;
+	nplnAvailable: boolean;
+	rewardsAvailable: boolean;
+	balance: number;
+	gesotown: S3GesoTownStatus | null;
+	offers: S3GesoTownOffer[];
+	rewardsItems: S3RewardsGearItem[];
+};

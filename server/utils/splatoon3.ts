@@ -1,3 +1,5 @@
+import { parseS3GameRef } from '~~/shared/splatoon3';
+
 // Splatoon 3 companion data client:
 // - s3NplnURL (openpak-splatoon-3 health/read listener, e.g. http://openpak-splatoon-3:21013)
 // Unset or unreachable means "unavailable" for that panel, never an error for the rest of OpenSplat.
@@ -75,4 +77,244 @@ export async function fetchS3Leaderboards(): Promise<S3LeaderboardsResponse> {
 		charts: Array.isArray(raw.charts) ? raw.charts : [],
 		globalCounters: Array.isArray(raw.global_counters) ? raw.global_counters : []
 	};
+}
+
+function s3NplnBase(): string {
+	const { s3NplnURL } = useRuntimeConfig();
+	return s3NplnURL.trim().replace(/\/+$/, '');
+}
+
+function s3InternalKey(): string {
+	return (process.env.PN_SPLATOON_WEBSITE_S3_INTERNAL_KEY || process.env.NX_INTERNAL_KEY || '').trim();
+}
+
+function s3RewardsBase(): string {
+	const { rewardsURL } = useRuntimeConfig();
+	const raw = rewardsURL || process.env.REWARDS_EVENTS_URL || '';
+	return raw.trim().replace(/\/+$/, '');
+}
+
+function s3RewardsKey(): string {
+	return (process.env.PN_SPLATOON_WEBSITE_REWARDS_EVENTS_KEY || process.env.REWARDS_EVENTS_KEY || '').trim();
+}
+
+export async function fetchS3GesoTown(pid: string): Promise<S3GesoTownStatus | null> {
+	const base = s3NplnBase();
+	const key = s3InternalKey();
+	if (!base || !key || !/^[1-9][0-9]*$/.test(pid)) {
+		return null;
+	}
+	try {
+		const res = await fetch(`${base}/internal/v1/s3/gesotown/${pid}`, {
+			headers: { 'X-Internal-Key': key },
+			signal: AbortSignal.timeout(5000)
+		});
+		if (!res.ok) {
+			return null;
+		}
+		return (await res.json()) as S3GesoTownStatus;
+	} catch (e) {
+		logger.warn({ err: String(e) }, 'Splatoon 3 GesoTown status fetch failed');
+		return null;
+	}
+}
+
+export async function putS3GesoTown(pid: string, order: S3GesoTownOrder): Promise<S3GesoTownStatus | null> {
+	const base = s3NplnBase();
+	const key = s3InternalKey();
+	if (!base || !key || !/^[1-9][0-9]*$/.test(pid)) {
+		return null;
+	}
+	try {
+		const res = await fetch(`${base}/internal/v1/s3/gesotown/${pid}`, {
+			method: 'PUT',
+			headers: {
+				'Content-Type': 'application/json',
+				'X-Internal-Key': key
+			},
+			body: JSON.stringify(order),
+			signal: AbortSignal.timeout(5000)
+		});
+		if (!res.ok) {
+			return null;
+		}
+		return (await res.json()) as S3GesoTownStatus;
+	} catch (e) {
+		logger.warn({ err: String(e) }, 'Splatoon 3 GesoTown order put failed');
+		return null;
+	}
+}
+
+export async function deleteS3GesoTown(pid: string): Promise<S3GesoTownStatus | null> {
+	const base = s3NplnBase();
+	const key = s3InternalKey();
+	if (!base || !key || !/^[1-9][0-9]*$/.test(pid)) {
+		return null;
+	}
+	try {
+		const res = await fetch(`${base}/internal/v1/s3/gesotown/${pid}`, {
+			method: 'DELETE',
+			headers: { 'X-Internal-Key': key },
+			signal: AbortSignal.timeout(5000)
+		});
+		if (!res.ok) {
+			return null;
+		}
+		return (await res.json()) as S3GesoTownStatus;
+	} catch (e) {
+		logger.warn({ err: String(e) }, 'Splatoon 3 GesoTown order cancel failed');
+		return null;
+	}
+}
+
+type RawS3RewardsShop = {
+	balance?: number;
+	items?: {
+		item: string;
+		game_ref: string;
+		slot: string;
+		name: string;
+		price: number;
+		owned?: boolean;
+	}[];
+};
+
+type RawS3RewardsCatalog = {
+	items?: {
+		id: string;
+		name: string;
+		price?: number | null;
+		game?: {
+			game_id?: string;
+			game_ref?: string;
+			slot?: string;
+			deliverable?: boolean;
+		} | null;
+	}[];
+};
+
+export async function fetchS3RewardsShop(account: string): Promise<{ available: boolean; balance: number; items: S3RewardsGearItem[] }> {
+	const base = s3RewardsBase();
+	if (!base) {
+		return { available: false, balance: 0, items: [] };
+	}
+	if (!account) {
+		try {
+			const res = await fetch(`${base}/v1/catalog?kind=game_cosmetic`, { signal: AbortSignal.timeout(5000) });
+			if (!res.ok) {
+				return { available: false, balance: 0, items: [] };
+			}
+			const raw = (await res.json()) as RawS3RewardsCatalog;
+			const items: S3RewardsGearItem[] = [];
+			for (const it of raw.items ?? []) {
+				if (it.game?.game_id !== 'splatoon-3' || !it.game.deliverable || typeof it.price !== 'number' || !it.game.game_ref) {
+					continue;
+				}
+				const parsed = parseS3GameRef(it.game.game_ref);
+				if (!parsed) {
+					continue;
+				}
+				items.push({
+					item: it.id,
+					game_ref: it.game.game_ref,
+					slot: it.game.slot ?? '',
+					name: it.name,
+					price: it.price,
+					owned: false,
+					gear_kind: parsed.gearKind,
+					gear_id: parsed.gearId,
+					main_skill: parsed.mainSkill
+				});
+			}
+			return { available: true, balance: 0, items };
+		} catch (e) {
+			logger.warn({ err: String(e) }, 'OpenPak Rewards Splatoon 3 public catalog fetch failed');
+			return { available: false, balance: 0, items: [] };
+		}
+	}
+	const key = s3RewardsKey();
+	if (!key) {
+		return { available: false, balance: 0, items: [] };
+	}
+	const q = new URLSearchParams({ game: 'splatoon-3', account });
+	try {
+		const res = await fetch(`${base}/internal/v1/adapter/shop?${q.toString()}`, {
+			headers: { 'X-Internal-Key': key },
+			signal: AbortSignal.timeout(5000)
+		});
+		if (!res.ok) {
+			return { available: false, balance: 0, items: [] };
+		}
+		const raw = (await res.json()) as RawS3RewardsShop;
+		const items: S3RewardsGearItem[] = [];
+		for (const it of raw.items ?? []) {
+			const parsed = parseS3GameRef(it.game_ref);
+			if (!parsed) {
+				continue;
+			}
+			items.push({
+				item: it.item,
+				game_ref: it.game_ref,
+				slot: it.slot,
+				name: it.name,
+				price: it.price,
+				owned: Boolean(it.owned),
+				gear_kind: parsed.gearKind,
+				gear_id: parsed.gearId,
+				main_skill: parsed.mainSkill
+			});
+		}
+		return {
+			available: true,
+			balance: typeof raw.balance === 'number' ? raw.balance : 0,
+			items
+		};
+	} catch (e) {
+		logger.warn({ err: String(e) }, 'OpenPak Rewards Splatoon 3 shop fetch failed');
+		return { available: false, balance: 0, items: [] };
+	}
+}
+
+export async function redeemS3RewardsItem(
+	account: string,
+	gameRef: string,
+	expectedPrice: number,
+	transId: string
+): Promise<RewardsRedeemOutcome> {
+	const base = s3RewardsBase();
+	const key = s3RewardsKey();
+	if (!base || !key) {
+		return { ok: false, status: 503, code: 'unavailable', message: 'Rewards service unavailable' };
+	}
+	try {
+		const res = await fetch(`${base}/internal/v1/adapter/redeem`, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				'X-Internal-Key': key
+			},
+			body: JSON.stringify({
+				account,
+				game: 'splatoon-3',
+				game_ref: gameRef,
+				expected_price: expectedPrice,
+				trans_id: transId
+			}),
+			signal: AbortSignal.timeout(5000)
+		});
+		const body = (await res.json().catch(() => ({}))) as { balance?: number; code?: string; error?: string };
+		if (res.ok) {
+			return { ok: true, balance: typeof body.balance === 'number' ? body.balance : 0 };
+		}
+		return {
+			ok: false,
+			status: res.status,
+			code: body.code || 'error',
+			message: body.error || 'Could not redeem item',
+			balance: body.balance
+		};
+	} catch (e) {
+		logger.warn({ err: String(e) }, 'OpenPak Rewards Splatoon 3 redeem failed');
+		return { ok: false, status: 502, code: 'unavailable', message: 'Rewards service unavailable' };
+	}
 }

@@ -22,7 +22,7 @@ OpenSplat is OpenPak's companion web service for Splatoon (Wii U), Splatoon 2 (N
 | Profile | Local player tag, equipment usage and rank history from the last 100 signed-in Splatfest reports |
 | Splatfest | BOSS event calendar, Judd team totals and NEX individual rankings |
 | Splatoon 2 (`/splatoon2`) | Stage rotations & Salmon Run shifts (`bcatserve` `/api/v1/s2/schedules.json`), League Battle rankings, X Power Top 500, Splatfest results, Annie's Gear Shop & OpenPak Rewards Murch gear orders, and PlayLog battle history (`switch-nex` + `rewards`) |
-| Splatoon 3 (`/splatoon3`) | Stage rotations (Regular, Anarchy Series/Open, X Battle), Salmon Run / Big Run / Eggstra Work shifts, Challenges, leaderboards & Big Run global Golden Egg counters, and Splatfest standings (`openpak-splatoon-3` `/api/v1/{schedule,fests,leaderboards}.json`) |
+| Splatoon 3 (`/splatoon3`) | Stage rotations (Regular, Anarchy Series/Open, X Battle), Salmon Run / Big Run / Eggstra Work shifts, Challenges, leaderboards & Big Run global Golden Egg counters, Splatfest standings, and GesoTown & OpenPak Rewards Murch/Spyke gear orders (`openpak-splatoon-3` + `rewards`) |
 
 ## Run
 

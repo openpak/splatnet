@@ -4,6 +4,7 @@ import {
 	isS3WindowActive,
 	s3BossKey,
 	s3ChartTitle,
+	s3GearKindKey,
 	s3RuleKeyFromName,
 	s3WeaponLabel
 } from '~~/shared/splatoon3';
@@ -14,6 +15,7 @@ import type {
 	S3ModeKind,
 	S3ModeSlot,
 	S3ScheduleResponse,
+	S3ShopResponse,
 	S3VSSlot
 } from '~~/shared/types/splatoon3';
 
@@ -24,9 +26,9 @@ useHead({
 	meta: [{ name: 'description', content: t('s3.lede') }]
 });
 
-type S3Tab = 'rotations' | 'salmon' | 'challenges' | 'leaderboards' | 'splatfest';
+type S3Tab = 'rotations' | 'salmon' | 'challenges' | 'leaderboards' | 'splatfest' | 'shop';
 const route = useRoute();
-const validTabs: readonly S3Tab[] = ['rotations', 'salmon', 'challenges', 'leaderboards', 'splatfest'];
+const validTabs: readonly S3Tab[] = ['rotations', 'salmon', 'challenges', 'leaderboards', 'splatfest', 'shop'];
 const initialTab = validTabs.includes(route.query.tab as S3Tab) ? (route.query.tab as S3Tab) : 'rotations';
 const tab = ref<S3Tab>(initialTab);
 
@@ -35,12 +37,57 @@ const tabs = computed<{ id: S3Tab; label: string }[]>(() => [
 	{ id: 'salmon', label: t('s3.tabs.salmon') },
 	{ id: 'challenges', label: t('s3.tabs.challenges') },
 	{ id: 'leaderboards', label: t('s3.tabs.leaderboards') },
-	{ id: 'splatfest', label: t('s3.tabs.splatfest') }
+	{ id: 'splatfest', label: t('s3.tabs.splatfest') },
+	{ id: 'shop', label: t('s3.tabs.shop') }
 ]);
 
 const { data: schedule, pending: schedPending, refresh: refreshSchedule } = await useFetch<S3ScheduleResponse>('/api/s3/schedule', { server: true });
 const { data: festData, pending: festPending, refresh: refreshFests } = await useFetch<S3FestsResponse>('/api/s3/fests', { server: true });
 const { data: lbData, pending: lbPending, refresh: refreshLeaderboards } = await useFetch<S3LeaderboardsResponse>('/api/s3/leaderboards', { server: true });
+const { data: shopData, pending: shopPending, refresh: refreshShop } = await useFetch<S3ShopResponse>('/api/s3/shop', { server: true });
+
+const shopBusy = ref(false);
+const shopMessage = ref('');
+const shopError = ref('');
+
+async function placeOrder(payload: { source: 'gesotown'; offer_id: string } | { source: 'rewards'; game_ref: string }) {
+	shopBusy.value = true;
+	shopMessage.value = '';
+	shopError.value = '';
+	try {
+		await $fetch('/api/s3/shop/order', { method: 'POST', body: payload });
+		shopMessage.value = t('s3.shop.ordered_ok');
+		await refreshShop();
+	} catch (e: unknown) {
+		const err = e as { data?: { statusMessage?: string }; statusMessage?: string };
+		shopError.value = err?.data?.statusMessage || err?.statusMessage || t('s3.shop.order_err');
+	} finally {
+		shopBusy.value = false;
+	}
+}
+
+async function cancelOrder() {
+	shopBusy.value = true;
+	shopMessage.value = '';
+	shopError.value = '';
+	try {
+		await $fetch('/api/s3/shop/order', { method: 'DELETE' });
+		shopMessage.value = t('s3.shop.cancelled_ok');
+		await refreshShop();
+	} catch {
+		shopError.value = t('s3.shop.order_err');
+	} finally {
+		shopBusy.value = false;
+	}
+}
+
+const skillName = (id: number): string => {
+	const s3Key = `s3.skills.${id}`;
+	const s3Val = t(s3Key);
+	return s3Val === s3Key ? `#${id}` : s3Val;
+};
+
+const gearKindLabel = (kind: number): string => t(`live.${s3GearKindKey(kind)}`);
 
 useLive(() => {
 	void refreshSchedule();
@@ -48,6 +95,8 @@ useLive(() => {
 		void refreshFests();
 	} else if (tab.value === 'leaderboards') {
 		void refreshLeaderboards();
+	} else if (tab.value === 'shop') {
+		void refreshShop();
 	}
 }, 60);
 
@@ -56,6 +105,8 @@ watch(tab, (value) => {
 		void refreshFests();
 	} else if (value === 'leaderboards') {
 		void refreshLeaderboards();
+	} else if (value === 'shop') {
+		void refreshShop();
 	}
 });
 
@@ -497,6 +548,163 @@ const formatNum = (n: number): string => n.toLocaleString(locale.value);
           </div>
         </article>
       </div>
+    </section>
+
+    <section
+      v-show="tab === 'shop'"
+      id="s3-panel-shop"
+      role="tabpanel"
+      aria-labelledby="s3-tab-shop"
+    >
+      <p
+        v-if="shopPending && !shopData"
+        class="empty"
+      >
+        {{ $t('loading') }}
+      </p>
+      <template v-else-if="shopData">
+        <div class="card s2-shop-bar">
+          <div>
+            <h2>{{ $t('s3.shop.title') }}</h2>
+            <p class="lede">
+              {{ $t('s3.shop.lede') }}
+            </p>
+          </div>
+          <div class="s2-shop-status">
+            <span
+              v-if="shopData.signedIn && shopData.rewardsAvailable"
+              class="badge ok"
+            >{{ $t('s2.shop.balance', { pts: formatNum(shopData.balance) }) }}</span>
+            <a
+              v-if="!shopData.signedIn"
+              class="btn primary"
+              href="/auth/login?next=%2Fsplatoon3%3Ftab%3Dshop"
+            >{{ $t('nav.signin') }}</a>
+            <a
+              v-else-if="!shopData.switchLinked"
+              class="btn"
+              href="https://openpak.org/account"
+            >{{ $t('s2.shop.link_switch') }}</a>
+            <a
+              v-else
+              class="btn ghost"
+              href="https://openpak.org/account/rewards"
+            >{{ $t('s2.shop.open_rewards') }}</a>
+          </div>
+        </div>
+
+        <p
+          v-if="shopMessage"
+          class="card s2-msg ok"
+          role="status"
+        >
+          {{ shopMessage }}
+        </p>
+        <p
+          v-if="shopError"
+          class="card s2-msg err"
+          role="alert"
+        >
+          {{ shopError }}
+        </p>
+
+        <article
+          v-if="shopData.gesotown?.order"
+          class="card s2-pending"
+        >
+          <div>
+            <span class="badge ok">{{ $t('s2.shop.pending_badge') }}</span>
+            <h3>{{ shopData.gesotown.order.label || `#${shopData.gesotown.order.gear_id}` }}</h3>
+            <p>
+              {{ gearKindLabel(shopData.gesotown.order.gear_kind) }} · {{ skillName(shopData.gesotown.order.main_skill) }} ·
+              {{ shopData.gesotown.order.price <= 1 ? $t('s3.shop.rewards_pickup_price') : $t('s2.shop.cash_price', { price: formatNum(shopData.gesotown.order.price) }) }}
+            </p>
+            <p class="empty">
+              {{ $t('s3.shop.pickup_hint') }}
+            </p>
+          </div>
+          <button
+            class="btn"
+            :disabled="shopBusy"
+            @click="cancelOrder"
+          >
+            {{ $t('s2.shop.cancel') }}
+          </button>
+        </article>
+
+        <section
+          v-if="shopData.rewardsItems.length"
+          class="phase"
+        >
+          <h2>{{ $t('s2.shop.rewards_title') }}</h2>
+          <p class="lede">
+            {{ $t('s3.shop.rewards_hint') }}
+          </p>
+          <div class="s2-grid">
+            <article
+              v-for="item in shopData.rewardsItems"
+              :key="item.item"
+              class="card s2-gear-card"
+            >
+              <div class="s2-gear-meta">
+                <span class="badge">{{ gearKindLabel(item.gear_kind) }}</span>
+                <span
+                  v-if="item.owned"
+                  class="badge ok"
+                >{{ $t('s2.shop.owned') }}</span>
+                <span
+                  v-else
+                  class="badge"
+                >{{ $t('s2.shop.pts_price', { pts: formatNum(item.price) }) }}</span>
+              </div>
+              <h3>{{ item.name }}</h3>
+              <p class="s2-rule">
+                {{ skillName(item.main_skill) }}
+              </p>
+              <button
+                class="btn primary"
+                :disabled="shopBusy || !shopData.signedIn || !shopData.switchLinked || !shopData.nplnAvailable"
+                @click="placeOrder({ source: 'rewards', game_ref: item.game_ref })"
+              >
+                {{ item.owned ? $t('s3.shop.send_murch') : $t('s2.shop.redeem_order') }}
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <section class="phase">
+          <h2>{{ $t('s3.shop.drops_title') }}</h2>
+          <p class="lede">
+            {{ $t('s3.shop.drops_hint') }}
+          </p>
+          <div class="s2-grid">
+            <article
+              v-for="offer in shopData.offers"
+              :key="offer.offer_id"
+              class="card s2-gear-card"
+            >
+              <div class="s2-gear-meta">
+                <span class="badge">{{ gearKindLabel(offer.gear_kind) }}</span>
+                <span class="badge">{{ offer.brand }}</span>
+              </div>
+              <h3>{{ offer.name }}</h3>
+              <p class="s2-rule">
+                {{ skillName(offer.main_skill) }}
+              </p>
+              <p class="empty">
+                {{ $t('s2.shop.cash_price', { price: formatNum(offer.price) }) }} · {{ $t('page.until') }} {{ formatShortTime(offer.ends_at) }}
+              </p>
+              <button
+                class="btn"
+                :disabled="shopBusy || !shopData.signedIn || !shopData.switchLinked || !shopData.nplnAvailable"
+                @click="placeOrder({ source: 'gesotown', offer_id: offer.offer_id })"
+              >
+                {{ $t('s3.shop.order_murch') }}
+              </button>
+            </article>
+          </div>
+        </section>
+      </template>
     </section>
   </div>
 </template>
