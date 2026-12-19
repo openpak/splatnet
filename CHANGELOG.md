@@ -3,8 +3,9 @@
 Note: the early history below is the upstream project (Pretendo Splatoon-Website);
 OpenPak work starts at the port/fork commit.
 
-## Unreleased
+## v0.8.0 — 2026-12-19
 
+- **Splatoon 3 companion page (`/splatoon3`, `openpak/prds#614`):** added `/splatoon3` with five tabs (Stage Rotations for Regular/Anarchy Series/Anarchy Open/X Battle, Salmon Run / Big Run / Eggstra Work shifts, Challenges, Leaderboards + Big Run global Golden Egg counters, and Splatfest standings), cached server APIs (`/api/s3/{schedule,fests,leaderboards}`) wired to `PN_SPLATOON_WEBSITE_S3_NPLN_URL` (`openpak-splatoon-3`), full `en_US`/`es_ES`/`ja_JP` translations for all 26 VS stages, 7 Salmon Run stages, 7 Big Run stages, and 4 King Salmonids, and graceful degradation when unset.
 - **Splatoon 2 companion page (`/splatoon2`, `openpak/prds#613`):** added `/splatoon2` with seven tabs (Stage Rotations, Salmon Run shifts, Pair/Team League Battle rankings, X Power Top 500 by rule/season, Splatoon 2 Splatfest results, Annie's Gear Shop + OpenPak Rewards Murch gear ordering, and PlayLog Battle History), server APIs (`/api/s2/{schedules,league,xpower,splatfest,shop,shop/order,history}`) wired to `bcatserve`, `switch-nex`, and `rewards`, Switch PID capture in OpenPak SSO (`switch_pid`), full `en_US`/`es_ES`/`ja_JP` translations, and graceful degradation when upstreams are unset.
 
 ## v0.4.0 — 2026-11-06

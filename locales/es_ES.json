@@ -481,7 +481,8 @@
 		"splatoon2": "Splatoon 2",
 		"signin": "Iniciar sesión",
 		"signout": "Cerrar sesión",
-		"account": "Tus amigos"
+		"account": "Tus amigos",
+		"splatoon3": "Splatoon 3"
 	},
 	"footer": {
 		"note": "OpenPak es una red comunitaria independiente. No está afiliada a ningún fabricante de consolas.",
@@ -686,5 +687,83 @@
 		"5002": "Caserío Salitre",
 		"5003": "Ahumadero Salmón",
 		"5004": "Ruinas del Arca Polaris"
+	},
+	"s3": {
+		"title": "Splatoon 3",
+		"lede": "Rotaciones de escenarios, turnos de Salmon Run, Eventos, clasificaciones y festivales de Splatoon 3 en OpenPak.",
+		"tabs": {
+			"rotations": "Rotaciones",
+			"salmon": "Salmon Run",
+			"challenges": "Eventos",
+			"leaderboards": "Clasificaciones",
+			"splatfest": "Festival"
+		},
+		"mode_series": "Caos (formal)",
+		"mode_open": "Caos (informal)",
+		"mode_x": "Combate X",
+		"mode_challenge": "Evento",
+		"coop_normal": "Salmon Run",
+		"coop_big_run": "Big Run",
+		"coop_eggstra": "Alianza alevínica",
+		"borders": "Objetivos · Oro: {gold} · Plata: {silver} · Bronce: {bronze}",
+		"off": "Los datos de Splatoon 3 no están conectados ahora mismo.",
+		"off_hint": "Las rotaciones, eventos, clasificaciones y festivales aparecen aquí cuando el servidor de Splatoon 3 está conectado.",
+		"challenges_none": "No hay eventos programados ahora mismo.",
+		"challenges_none_hint": "Los próximos eventos aparecen aquí en cuanto se publiquen.",
+		"leaderboards_none": "Todavía no hay puntuaciones registradas en Splatoon 3.",
+		"leaderboards_none_hint": "Completa una partida de Big Run, Alianza alevínica o Evento en Splatoon 3 para registrar tu puntuación.",
+		"global_counter_line": "Alevines dorados globales: {count} ({holders} participantes)",
+		"col_score": "Puntuación"
+	},
+	"s3_stages": {
+		"1": "Desfiladero Fumarola",
+		"2": "Callejones Crustáceo",
+		"3": "Mercado Lenguado",
+		"4": "Cisterna Navajuela",
+		"5": "Ruinas Ceviche",
+		"6": "Desguace Mero",
+		"7": "Balneario Aguasal",
+		"8": "Centro Comercial Fletán",
+		"9": "Complejo Medusa",
+		"10": "Puente Salmón",
+		"11": "Museo del Pargo",
+		"12": "Spa Cala Bacalao",
+		"13": "Instituto Coralino",
+		"14": "Astillero Beluga",
+		"15": "Ultramarinos Orca",
+		"16": "Pirañalandia",
+		"17": "Tiburódromo",
+		"18": "Corbeta Corvina",
+		"19": "Distrito Rascalópodo",
+		"20": "Carguero Platija",
+		"21": "Factoría RAMen",
+		"22": "Mina costera",
+		"23": "Aeropuerto Marlín",
+		"24": "Terminal Dragón",
+		"25": "Gran Escenario Tinteliano",
+		"26": "Parque Viaducto"
+	},
+	"s3_coop_stages": {
+		"1": "Presa salmónida",
+		"2": "Fuerte Espiral",
+		"4": "Ensenada Ahumada",
+		"6": "Bahía Deriva",
+		"7": "Hidrocentral Pilpil",
+		"8": "Salmopista",
+		"9": "Coliseo Óseo",
+		"100": "Pirañalandia",
+		"102": "Instituto Coralino",
+		"103": "Cisterna Navajuela",
+		"104": "Ruinas Ceviche",
+		"105": "Centro Comercial Fletán",
+		"106": "Callejones Crustáceo",
+		"107": "Gran Escenario Tinteliano"
+	},
+	"s3_bosses": {
+		"cohozuna": "Salmonote",
+		"horrorboros": "Dragón",
+		"megalodontia": "Megalodoncio",
+		"triumvirate": "Trialianza",
+		"random": "Gran salmónido aleatorio"
 	}
 }

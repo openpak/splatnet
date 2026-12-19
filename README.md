@@ -1,12 +1,12 @@
 # OpenPak OpenSplat
 
-OpenSplat is OpenPak's companion web service for Splatoon (Wii U) and Splatoon 2 (Nintendo Switch).
+OpenSplat is OpenPak's companion web service for Splatoon (Wii U), Splatoon 2 (Nintendo Switch), and Splatoon 3 (Nintendo Switch).
 
 | | |
 | --- | --- |
 | Network | Wii U and Nintendo Switch |
 | Role | Web site: stage rotations, Salmon Run shifts, League Battle & X Power rankings, Splatfest results, active matches, player tags |
-| Depends on | [`nn-boss`](https://github.com/openpak/nn-boss), [`nn-account`](https://github.com/openpak/nn-account), [`nn-friends`](https://github.com/openpak/nn-friends), the Splatoon title database ([`nex`](https://github.com/openpak/nex)); optional [`switch-nex`](https://github.com/openpak/switch-nex) and [`news`](https://github.com/openpak/news) (`bcatserve`) for Splatoon 2 |
+| Depends on | [`nn-boss`](https://github.com/openpak/nn-boss), [`nn-account`](https://github.com/openpak/nn-account), [`nn-friends`](https://github.com/openpak/nn-friends), the Splatoon title database ([`nex`](https://github.com/openpak/nex)); optional [`switch-nex`](https://github.com/openpak/switch-nex) and [`news`](https://github.com/openpak/news) (`bcatserve`) for Splatoon 2; optional [`npln`](https://github.com/openpak/npln) (`openpak-splatoon-3`) for Splatoon 3 |
 | Image | `ghcr.io/openpak/splatnet` |
 | Public host | `splat.openpak.org` |
 | Based on | [Pretendo `Splatoon-Website`](https://github.com/PretendoNetwork/Splatoon-Website) (AGPL-3.0) |
@@ -22,6 +22,7 @@ OpenSplat is OpenPak's companion web service for Splatoon (Wii U) and Splatoon 2
 | Profile | Local player tag, equipment usage and rank history from the last 100 signed-in Splatfest reports |
 | Splatfest | BOSS event calendar, Judd team totals and NEX individual rankings |
 | Splatoon 2 (`/splatoon2`) | Stage rotations & Salmon Run shifts (`bcatserve` `/api/v1/s2/schedules.json`), League Battle rankings, X Power Top 500, Splatfest results, Annie's Gear Shop & OpenPak Rewards Murch gear orders, and PlayLog battle history (`switch-nex` + `rewards`) |
+| Splatoon 3 (`/splatoon3`) | Stage rotations (Regular, Anarchy Series/Open, X Battle), Salmon Run / Big Run / Eggstra Work shifts, Challenges, leaderboards & Big Run global Golden Egg counters, and Splatfest standings (`openpak-splatoon-3` `/api/v1/{schedule,fests,leaderboards}.json`) |
 
 ## Run
 

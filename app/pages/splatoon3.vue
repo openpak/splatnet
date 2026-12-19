@@ -1,0 +1,502 @@
+<script setup lang="ts">
+import '~/assets/css/index.css';
+import {
+	isS3WindowActive,
+	s3BossKey,
+	s3ChartTitle,
+	s3RuleKeyFromName,
+	s3WeaponLabel
+} from '~~/shared/splatoon3';
+import type {
+	S3CoopShift,
+	S3FestsResponse,
+	S3LeaderboardsResponse,
+	S3ModeKind,
+	S3ModeSlot,
+	S3ScheduleResponse,
+	S3VSSlot
+} from '~~/shared/types/splatoon3';
+
+const { t, locale } = useI18n();
+
+useHead({
+	title: `${t('s3.title')} - OpenSplat`,
+	meta: [{ name: 'description', content: t('s3.lede') }]
+});
+
+type S3Tab = 'rotations' | 'salmon' | 'challenges' | 'leaderboards' | 'splatfest';
+const route = useRoute();
+const validTabs: readonly S3Tab[] = ['rotations', 'salmon', 'challenges', 'leaderboards', 'splatfest'];
+const initialTab = validTabs.includes(route.query.tab as S3Tab) ? (route.query.tab as S3Tab) : 'rotations';
+const tab = ref<S3Tab>(initialTab);
+
+const tabs = computed<{ id: S3Tab; label: string }[]>(() => [
+	{ id: 'rotations', label: t('s3.tabs.rotations') },
+	{ id: 'salmon', label: t('s3.tabs.salmon') },
+	{ id: 'challenges', label: t('s3.tabs.challenges') },
+	{ id: 'leaderboards', label: t('s3.tabs.leaderboards') },
+	{ id: 'splatfest', label: t('s3.tabs.splatfest') }
+]);
+
+const { data: schedule, pending: schedPending, refresh: refreshSchedule } = await useFetch<S3ScheduleResponse>('/api/s3/schedule', { server: true });
+const { data: festData, pending: festPending, refresh: refreshFests } = await useFetch<S3FestsResponse>('/api/s3/fests', { server: true });
+const { data: lbData, pending: lbPending, refresh: refreshLeaderboards } = await useFetch<S3LeaderboardsResponse>('/api/s3/leaderboards', { server: true });
+
+useLive(() => {
+	void refreshSchedule();
+	if (tab.value === 'splatfest') {
+		void refreshFests();
+	} else if (tab.value === 'leaderboards') {
+		void refreshLeaderboards();
+	}
+}, 60);
+
+watch(tab, (value) => {
+	if (value === 'splatfest') {
+		void refreshFests();
+	} else if (value === 'leaderboards') {
+		void refreshLeaderboards();
+	}
+});
+
+const formatTime = (iso: string): string => new Date(iso).toLocaleString(locale.value, {
+	weekday: 'short',
+	month: 'short',
+	day: 'numeric',
+	hour: 'numeric',
+	minute: '2-digit'
+});
+
+const formatShortTime = (iso: string): string => new Date(iso).toLocaleString(locale.value, {
+	weekday: 'short',
+	hour: 'numeric',
+	minute: '2-digit'
+});
+
+const stageName = (id: number): string => {
+	const key = `s3_stages.${id}`;
+	const translated = t(key);
+	return translated === key ? `#${id}` : translated;
+};
+
+const coopStageName = (id: number): string => {
+	const key = `s3_coop_stages.${id}`;
+	const translated = t(key);
+	return translated === key ? `#${id}` : translated;
+};
+
+const bossName = (boss: string): string => {
+	const key = `s3_bosses.${s3BossKey(boss)}`;
+	const translated = t(key);
+	return translated === key ? boss : translated;
+};
+
+const modeName = (ruleName: string): string => {
+	const key = `modes.${s3RuleKeyFromName(ruleName)}`;
+	const translated = t(key);
+	return translated === key ? ruleName : translated;
+};
+
+const kindLabel = (kind: S3ModeKind): string => {
+	switch (kind) {
+		case 'regular':
+			return t('titles.regular');
+		case 'bankara_series':
+			return t('s3.mode_series');
+		case 'bankara_open':
+			return t('s3.mode_open');
+		case 'x':
+			return t('s3.mode_x');
+		default:
+			return t('s3.mode_challenge');
+	}
+};
+
+const coopKindLabel = (kind: S3CoopShift['kind']): string => {
+	if (kind === 'big_run') {
+		return t('s3.coop_big_run');
+	}
+	if (kind === 'eggstra_work') {
+		return t('s3.coop_eggstra');
+	}
+	return t('s3.coop_normal');
+};
+
+const visibleModes = (slot: S3VSSlot): S3ModeSlot[] => slot.modes.filter(m => m.kind !== 'league');
+const formatNum = (n: number): string => n.toLocaleString(locale.value);
+</script>
+
+<template>
+  <div class="wrap page">
+    <div class="relay-intro">
+      <p class="eyebrow">
+        Nintendo Switch
+      </p>
+      <h1>{{ $t('s3.title') }}</h1>
+      <p class="lede">
+        {{ $t('s3.lede') }}
+      </p>
+    </div>
+
+    <div
+      class="tabs"
+      role="tablist"
+    >
+      <button
+        v-for="item in tabs"
+        :id="`s3-tab-${item.id}`"
+        :key="item.id"
+        role="tab"
+        class="tab"
+        :class="{ active: tab === item.id }"
+        :aria-selected="tab === item.id"
+        :aria-controls="`s3-panel-${item.id}`"
+        @click="tab = item.id"
+      >
+        {{ item.label }}
+      </button>
+    </div>
+    <select
+      v-model="tab"
+      class="pillselect"
+      :aria-label="$t('titles.mode')"
+    >
+      <option
+        v-for="item in tabs"
+        :key="item.id"
+        :value="item.id"
+      >
+        {{ item.label }}
+      </option>
+    </select>
+
+    <section
+      v-show="tab === 'rotations'"
+      id="s3-panel-rotations"
+      role="tabpanel"
+      aria-labelledby="s3-tab-rotations"
+    >
+      <p
+        v-if="schedPending && !schedule"
+        class="empty"
+      >
+        {{ $t('loading') }}
+      </p>
+      <div
+        v-else-if="!schedule?.available"
+        class="card empty-card"
+      >
+        <h2>{{ $t('s3.off') }}</h2>
+        <p>{{ $t('s3.off_hint') }}</p>
+      </div>
+      <div
+        v-else-if="!schedule.vs.length"
+        class="card empty-card"
+      >
+        <h2>{{ $t('page.stages_none') }}</h2>
+        <p>{{ $t('page.stages_hint') }}</p>
+      </div>
+      <div v-else>
+        <section
+          v-for="slot in schedule.vs"
+          :key="slot.start"
+          class="phase"
+        >
+          <h2>
+            <span
+              v-if="isS3WindowActive(slot.start, slot.end)"
+              class="badge ok"
+            >{{ $t('page.now') }}</span>
+            {{ formatShortTime(slot.start) }} {{ $t('page.until') }} {{ formatShortTime(slot.end) }}
+          </h2>
+          <div class="s2-grid">
+            <article
+              v-for="m in visibleModes(slot)"
+              :key="m.kind"
+              class="card s2-mode-card"
+            >
+              <h3>{{ kindLabel(m.kind) }}</h3>
+              <p class="s2-rule">
+                {{ modeName(m.rule_name) }}
+              </p>
+              <ul class="s2-stage-list">
+                <li
+                  v-for="id in m.stages"
+                  :key="id"
+                >
+                  {{ stageName(id) }}
+                </li>
+              </ul>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section
+      v-show="tab === 'salmon'"
+      id="s3-panel-salmon"
+      role="tabpanel"
+      aria-labelledby="s3-tab-salmon"
+    >
+      <p
+        v-if="schedPending && !schedule"
+        class="empty"
+      >
+        {{ $t('loading') }}
+      </p>
+      <div
+        v-else-if="!schedule?.available"
+        class="card empty-card"
+      >
+        <h2>{{ $t('s3.off') }}</h2>
+        <p>{{ $t('s3.off_hint') }}</p>
+      </div>
+      <div
+        v-else-if="!schedule.coop.length"
+        class="card empty-card"
+      >
+        <h2>{{ $t('s2.salmon_none') }}</h2>
+        <p>{{ $t('s2.salmon_none_hint') }}</p>
+      </div>
+      <div
+        v-else
+        class="s2-stack"
+      >
+        <article
+          v-for="shift in schedule.coop"
+          :key="`${shift.kind}-${shift.shift_id}-${shift.start}`"
+          class="card s2-shift-card"
+        >
+          <div class="s2-shift-head">
+            <div>
+              <h2>{{ shift.title || coopStageName(shift.stage) }}</h2>
+              <p class="s2-meta">
+                {{ coopKindLabel(shift.kind) }} · {{ coopStageName(shift.stage) }} · {{ bossName(shift.boss) }}
+              </p>
+              <p class="s2-meta">
+                {{ formatTime(shift.start) }} {{ $t('page.until') }} {{ formatTime(shift.end) }}
+              </p>
+            </div>
+            <span
+              v-if="isS3WindowActive(shift.start, shift.end)"
+              class="badge ok"
+            >{{ $t('s2.open_now') }}</span>
+          </div>
+          <ul class="s2-weapon-list">
+            <li
+              v-for="(w, idx) in shift.main_weapons"
+              :key="`${shift.shift_id}-${idx}`"
+              class="s2-weapon-pill"
+            >
+              {{ w < 0 ? $t('s2.random_weapon') : s3WeaponLabel(w) }}
+            </li>
+          </ul>
+          <p
+            v-if="shift.gold_border || shift.silver_border || shift.bronze_border"
+            class="s2-meta"
+          >
+            {{ $t('s3.borders', { gold: shift.gold_border ?? 0, silver: shift.silver_border ?? 0, bronze: shift.bronze_border ?? 0 }) }}
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section
+      v-show="tab === 'challenges'"
+      id="s3-panel-challenges"
+      role="tabpanel"
+      aria-labelledby="s3-tab-challenges"
+    >
+      <p
+        v-if="schedPending && !schedule"
+        class="empty"
+      >
+        {{ $t('loading') }}
+      </p>
+      <div
+        v-else-if="!schedule?.available"
+        class="card empty-card"
+      >
+        <h2>{{ $t('s3.off') }}</h2>
+        <p>{{ $t('s3.off_hint') }}</p>
+      </div>
+      <div
+        v-else-if="!schedule.challenges.length"
+        class="card empty-card"
+      >
+        <h2>{{ $t('s3.challenges_none') }}</h2>
+        <p>{{ $t('s3.challenges_none_hint') }}</p>
+      </div>
+      <div
+        v-else
+        class="s2-stack"
+      >
+        <article
+          v-for="ch in schedule.challenges"
+          :key="ch.id"
+          class="card s2-shift-card"
+        >
+          <div class="s2-shift-head">
+            <div>
+              <h2>{{ ch.title || ch.event_type_id }}</h2>
+              <p class="s2-meta">
+                {{ modeName(ch.rule_name) }} · {{ ch.stages.map(stageName).join(' / ') }}
+              </p>
+            </div>
+            <span
+              v-if="isS3WindowActive(ch.start, ch.end)"
+              class="badge ok"
+            >{{ $t('s2.open_now') }}</span>
+          </div>
+          <ul class="s2-stage-list">
+            <li
+              v-for="sl in ch.slots"
+              :key="sl.start"
+            >
+              {{ formatTime(sl.start) }} {{ $t('page.until') }} {{ formatTime(sl.end) }}
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section
+      v-show="tab === 'leaderboards'"
+      id="s3-panel-leaderboards"
+      role="tabpanel"
+      aria-labelledby="s3-tab-leaderboards"
+    >
+      <p
+        v-if="lbPending && !lbData"
+        class="empty"
+      >
+        {{ $t('loading') }}
+      </p>
+      <div
+        v-else-if="!lbData?.available"
+        class="card empty-card"
+      >
+        <h2>{{ $t('s3.off') }}</h2>
+        <p>{{ $t('s3.off_hint') }}</p>
+      </div>
+      <div
+        v-else-if="!lbData.charts.length && !lbData.globalCounters.length"
+        class="card empty-card"
+      >
+        <h2>{{ $t('s3.leaderboards_none') }}</h2>
+        <p>{{ $t('s3.leaderboards_none_hint') }}</p>
+      </div>
+      <div
+        v-else
+        class="s2-stack"
+      >
+        <article
+          v-for="gc in lbData.globalCounters"
+          :key="gc.season"
+          class="card s2-shift-card"
+        >
+          <h2>{{ s3ChartTitle(gc.season) }}</h2>
+          <p class="s2-meta">
+            {{ $t('s3.global_counter_line', { count: formatNum(gc.count), holders: formatNum(gc.holder_count) }) }}
+          </p>
+        </article>
+        <article
+          v-for="chart in lbData.charts"
+          :key="chart.chart"
+          class="card s2-board-card"
+        >
+          <h2>{{ s3ChartTitle(chart.chart) }}</h2>
+          <div class="s2-table-wrap">
+            <table class="s2-table">
+              <thead>
+                <tr>
+                  <th>{{ $t('s2.col_rank') }}</th>
+                  <th>{{ $t('s2.col_player') }}</th>
+                  <th>{{ $t('s3.col_score') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in chart.top"
+                  :key="`${chart.chart}-${row.rank}`"
+                >
+                  <td>#{{ row.tied_rank }}</td>
+                  <td>{{ row.nickname || `#${row.rank}` }}</td>
+                  <td><strong>{{ formatNum(row.score) }}</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section
+      v-show="tab === 'splatfest'"
+      id="s3-panel-splatfest"
+      role="tabpanel"
+      aria-labelledby="s3-tab-splatfest"
+    >
+      <p
+        v-if="festPending && !festData"
+        class="empty"
+      >
+        {{ $t('loading') }}
+      </p>
+      <div
+        v-else-if="!festData?.available"
+        class="card empty-card"
+      >
+        <h2>{{ $t('s3.off') }}</h2>
+        <p>{{ $t('s3.off_hint') }}</p>
+      </div>
+      <div
+        v-else-if="!festData.fests.length"
+        class="card empty-card"
+      >
+        <h2>{{ $t('fest.none') }}</h2>
+        <p>{{ $t('fest.none_hint') }}</p>
+      </div>
+      <div
+        v-else
+        class="s2-stack"
+      >
+        <article
+          v-for="fest in festData.fests"
+          :key="fest.id"
+          class="card s2-board-card"
+        >
+          <div class="s2-shift-head">
+            <div>
+              <h2>{{ $t('fest.fest_n', { id: fest.id }) }}</h2>
+              <p class="s2-meta">
+                {{ fest.state }} · {{ $t('fest.matches') }}: {{ formatNum(fest.matches) }}
+              </p>
+            </div>
+            <span
+              v-if="fest.leader"
+              class="badge ok"
+            >{{ $t('fest.leading') }}: {{ fest.leader }}</span>
+          </div>
+          <div class="s2-grid">
+            <div
+              v-for="team in fest.teams"
+              :key="team"
+              class="s2-mode-card"
+            >
+              <h3>{{ team }}</h3>
+              <p class="s2-meta">
+                {{ $t('fest.votes') }}: <strong>{{ formatNum(fest.entries_per_team[team] ?? 0) }}</strong>
+              </p>
+              <p class="s2-meta">
+                {{ $t('fest.matches') }}: <strong>{{ formatNum(fest.team_matches?.[team] ?? 0) }}</strong> ·
+                {{ $t('fest.wins') }}: <strong>{{ formatNum(fest.team_wins?.[team] ?? 0) }}</strong>
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</template>

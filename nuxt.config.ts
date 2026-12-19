@@ -65,6 +65,7 @@ export default defineNuxtConfig({
 		juddURL: '',
 		s2NexURL: '',
 		s2BcatURL: '',
+		s3NplnURL: '',
 		rewardsURL: '',
 		postgresURI: '',
 		maxResponse: 12,

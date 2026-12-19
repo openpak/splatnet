@@ -481,7 +481,8 @@
 		"splatoon2": "Splatoon 2",
 		"signin": "Sign in",
 		"signout": "Sign out",
-		"account": "Your friends"
+		"account": "Your friends",
+		"splatoon3": "Splatoon 3"
 	},
 	"footer": {
 		"note": "OpenPak is an independent community network. Not affiliated with any console vendor.",
@@ -686,5 +687,83 @@
 		"5002": "Lost Outpost",
 		"5003": "Salmonid Smokeyard",
 		"5004": "Ruins of Ark Polaris"
+	},
+	"s3": {
+		"title": "Splatoon 3",
+		"lede": "Live stage rotations, Salmon Run shifts, Challenges, leaderboards and Splatfest standings for Splatoon 3 on OpenPak.",
+		"tabs": {
+			"rotations": "Rotations",
+			"salmon": "Salmon Run",
+			"challenges": "Challenges",
+			"leaderboards": "Leaderboards",
+			"splatfest": "Splatfest"
+		},
+		"mode_series": "Anarchy (Series)",
+		"mode_open": "Anarchy (Open)",
+		"mode_x": "X Battle",
+		"mode_challenge": "Challenge",
+		"coop_normal": "Salmon Run",
+		"coop_big_run": "Big Run",
+		"coop_eggstra": "Eggstra Work",
+		"borders": "Egg borders · Gold: {gold} · Silver: {silver} · Bronze: {bronze}",
+		"off": "Splatoon 3 data is not connected right now.",
+		"off_hint": "Schedules, Challenges, leaderboards and Splatfest results appear here when the Splatoon 3 server is connected.",
+		"challenges_none": "No Challenges scheduled right now.",
+		"challenges_none_hint": "Upcoming Challenge events appear here as soon as one is published.",
+		"leaderboards_none": "No Splatoon 3 leaderboard scores yet.",
+		"leaderboards_none_hint": "Finish a Big Run, Eggstra Work, or Challenge match in Splatoon 3 to record a score.",
+		"global_counter_line": "Global Golden Eggs: {count} ({holders} participants)",
+		"col_score": "Score"
+	},
+	"s3_stages": {
+		"1": "Scorch Gorge",
+		"2": "Eeltail Alley",
+		"3": "Hagglefish Market",
+		"4": "Undertow Spillway",
+		"5": "Um’ami Ruins",
+		"6": "Mincemeat Metalworks",
+		"7": "Brinewater Springs",
+		"8": "Barnacle & Dime",
+		"9": "Flounder Heights",
+		"10": "Hammerhead Bridge",
+		"11": "Museum d’Alfonsino",
+		"12": "Mahi-Mahi Resort",
+		"13": "Inkblot Art Academy",
+		"14": "Sturgeon Shipyard",
+		"15": "MakoMart",
+		"16": "Wahoo World",
+		"17": "Humpback Pump Track",
+		"18": "Manta Maria",
+		"19": "Crableg Capital",
+		"20": "Shipshape Cargo Co.",
+		"21": "Robo ROM-en",
+		"22": "Bluefin Depot",
+		"23": "Marlin Airport",
+		"24": "Lemuria Hub",
+		"25": "Grand Splatlands Bowl",
+		"26": "Urchin Underpass"
+	},
+	"s3_coop_stages": {
+		"1": "Spawning Grounds",
+		"2": "Sockeye Station",
+		"4": "Salmonid Smokeyard",
+		"6": "Marooner’s Bay",
+		"7": "Gone Fission Hydroplant",
+		"8": "Jammin’ Salmon Junction",
+		"9": "Bonerattle Arena",
+		"100": "Wahoo World",
+		"102": "Inkblot Art Academy",
+		"103": "Undertow Spillway",
+		"104": "Um’ami Ruins",
+		"105": "Barnacle & Dime",
+		"106": "Eeltail Alley",
+		"107": "Grand Splatlands Bowl"
+	},
+	"s3_bosses": {
+		"cohozuna": "Cohozuna",
+		"horrorboros": "Horrorboros",
+		"megalodontia": "Megalodontia",
+		"triumvirate": "Triumvirate",
+		"random": "Random King Salmonid"
 	}
 }
