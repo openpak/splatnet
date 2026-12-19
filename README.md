@@ -21,7 +21,7 @@ OpenSplat is OpenPak's companion web service for Splatoon (Wii U) and Splatoon 2
 | Friends | Signed in through openpak.org, by the account's Wii U PID; see [Deploy](docs/deploy.md) |
 | Profile | Local player tag, equipment usage and rank history from the last 100 signed-in Splatfest reports |
 | Splatfest | BOSS event calendar, Judd team totals and NEX individual rankings |
-| Splatoon 2 (`/splatoon2`) | Stage rotations & Salmon Run shifts (`bcatserve` `/api/v1/s2/schedules.json`), plus League Battle rankings, X Power Top 500, and Splatfest results (`switch-nex` `/api/v1/{league,xpower,fests}.json`) |
+| Splatoon 2 (`/splatoon2`) | Stage rotations & Salmon Run shifts (`bcatserve` `/api/v1/s2/schedules.json`), League Battle rankings, X Power Top 500, Splatfest results, Annie's Gear Shop & OpenPak Rewards Murch gear orders, and PlayLog battle history (`switch-nex` + `rewards`) |
 
 ## Run
 

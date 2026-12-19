@@ -12,7 +12,8 @@ Settings are in `example.env`; every one is prefixed `PN_SPLATOON_WEBSITE_`.
 | Player names | `nn-account`, `account.v2` `GetUserData` per pid | gRPC with the account API key |
 | Friends | `nn-friends` gRPC, by the Wii U PID the signed-in account carries | Only for a signed-in player whose account has a Wii U linked |
 | Splatoon 2 schedules & Salmon Run | `bcatserve` (`PN_SPLATOON_WEBSITE_S2_BCAT_URL`, e.g. `http://openpak-bcat:20044`) | Read-only `GET /api/v1/s2/schedules.json`, cached 60 s |
-| Splatoon 2 League, X Power & Splatfest | `switch-nex` (`PN_SPLATOON_WEBSITE_S2_NEX_URL`, e.g. `http://host.containers.internal:22322`) | Read-only `GET /api/v1/{league,xpower,fests}.json`, cached 30 s |
+| Splatoon 2 League, X Power & Splatfest | `switch-nex` (`PN_SPLATOON_WEBSITE_S2_NEX_URL`, e.g. `http://host.containers.internal:22322`) | Read-only `GET /api/v1/{league,xpower,fests}.json`, cached 30 s; internal `X-Internal-Key` (`NX_INTERNAL_KEY`) for `/internal/v1/s2/anemo/{pid}` and `/internal/v1/s2/playlogs/{pid}` |
+| Splatoon 2 Rewards Gear Shop | `rewards` (`PN_SPLATOON_WEBSITE_REWARDS_URL`, e.g. `http://openpak-rewards:20180`) | `GET /internal/v1/adapter/shop?game=splatoon-2` and `POST /internal/v1/adapter/redeem` with `REWARDS_EVENTS_KEY` |
 
 ## Production
 

@@ -5,7 +5,7 @@ OpenPak work starts at the port/fork commit.
 
 ## Unreleased
 
-- **Splatoon 2 companion page (`/splatoon2`, `openpak/prds#613`):** added `/splatoon2` with five tabs (Stage Rotations, Salmon Run shifts, Pair/Team League Battle rankings, X Power Top 500 by rule/season, and Splatoon 2 Splatfest results), cached server APIs (`/api/s2/{schedules,league,xpower,splatfest}`) wired to `PN_SPLATOON_WEBSITE_S2_BCAT_URL` (`bcatserve`) and `PN_SPLATOON_WEBSITE_S2_NEX_URL` (`switch-nex`), full `en_US`/`es_ES`/`ja_JP` translations for all 23 VS stages, 5 Salmon Run stages, and Clam Blitz, and graceful degradation when either upstream is unset.
+- **Splatoon 2 companion page (`/splatoon2`, `openpak/prds#613`):** added `/splatoon2` with seven tabs (Stage Rotations, Salmon Run shifts, Pair/Team League Battle rankings, X Power Top 500 by rule/season, Splatoon 2 Splatfest results, Annie's Gear Shop + OpenPak Rewards Murch gear ordering, and PlayLog Battle History), server APIs (`/api/s2/{schedules,league,xpower,splatfest,shop,shop/order,history}`) wired to `bcatserve`, `switch-nex`, and `rewards`, Switch PID capture in OpenPak SSO (`switch_pid`), full `en_US`/`es_ES`/`ja_JP` translations, and graceful degradation when upstreams are unset.
 
 ## v0.4.0 — 2026-11-06
 

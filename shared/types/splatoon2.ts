@@ -101,3 +101,69 @@ export type S2SplatfestResponse = {
 	schedule: S2FestivalSchedule | null;
 	fests: S2FestTally[];
 };
+
+export type S2AnemoOrder = {
+	gear_kind: number;
+	gear_id: number;
+	main_skill: number;
+	price: number;
+	source?: string;
+	label?: string;
+	ordered_at?: string;
+};
+
+export type S2AnemoStatus = {
+	pending: S2AnemoOrder | null;
+	completed_count: number;
+	last_picked_up_at?: string;
+};
+
+export type S2AnnieOffer = {
+	offer_id: string;
+	name: string;
+	brand: string;
+	gear_kind: number;
+	gear_id: number;
+	main_skill: number;
+	price: number;
+	ends_at: string;
+};
+
+export type S2RewardsGearItem = {
+	item: string;
+	game_ref: string;
+	slot: string;
+	name: string;
+	price: number;
+	owned: boolean;
+	gear_kind: number;
+	gear_id: number;
+	main_skill: number;
+};
+
+export type S2ShopResponse = {
+	signedIn: boolean;
+	switchLinked: boolean;
+	nexAvailable: boolean;
+	rewardsAvailable: boolean;
+	balance: number;
+	anemo: S2AnemoStatus | null;
+	annie: S2AnnieOffer[];
+	rewardsItems: S2RewardsGearItem[];
+};
+
+export type S2PlayLogEntry = {
+	id: string;
+	data_id?: number;
+	kind: 'playlog' | 'vs' | 'salmon_run' | string;
+	recorded_at: string;
+	payload_bytes: number;
+	meta?: string;
+};
+
+export type S2HistoryResponse = {
+	signedIn: boolean;
+	switchLinked: boolean;
+	available: boolean;
+	entries: S2PlayLogEntry[];
+};

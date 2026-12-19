@@ -24,6 +24,7 @@ export type Session = {
 	account: string;
 	name: string;
 	pid: number | null; // Wii U / 3DS PID; null when the account has no Wii U linked
+	switchPid?: string | null; // Switch NEX PID (decimal string); null when no Switch is linked
 	exp: number; // unix seconds
 };
 
@@ -121,13 +122,16 @@ export async function completeCallback(
 		if (res.status !== 200) {
 			return { ok: false, status: 502 };
 		}
-		const t = await res.json() as { account_id?: string; display_name?: string; wiiu_pid?: number | null };
+		const t = await res.json() as { account_id?: string; display_name?: string; wiiu_pid?: number | null; switch_pid?: string | null };
 
 		if (!t.account_id) {
 			return { ok: false, status: 502 };
 		}
 		const pid = typeof t.wiiu_pid === 'number' && t.wiiu_pid > 0 ? t.wiiu_pid : null;
-		const session: Session = { account: t.account_id, name: t.display_name ?? '', pid, exp: Math.floor(now / 1000) + SESSION_TTL };
+		const switchPid = typeof t.switch_pid === 'string' && /^[1-9][0-9]*$/.test(t.switch_pid) ? t.switch_pid : null;
+		const session: Session = switchPid
+			? { account: t.account_id, name: t.display_name ?? '', pid, switchPid, exp: Math.floor(now / 1000) + SESSION_TTL }
+			: { account: t.account_id, name: t.display_name ?? '', pid, exp: Math.floor(now / 1000) + SESSION_TTL };
 
 		return { ok: true, session, next: f.n };
 	} catch {

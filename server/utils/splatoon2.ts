@@ -1,3 +1,5 @@
+import { parseS2GameRef } from '~~/shared/splatoon2';
+
 // Splatoon 2 companion data clients:
 // - s2NexURL  (switch-nex splatoon-2 health listener, e.g. http://host.containers.internal:22322)
 // - s2BcatURL (bcatserve internal HTTP listener, e.g. http://openpak-bcat:20044)
@@ -90,4 +92,220 @@ export async function fetchS2Splatfests(): Promise<S2SplatfestResponse> {
 		schedule: schedules.festival,
 		fests: Array.isArray(rawFests?.fests) ? rawFests.fests : []
 	};
+}
+
+function s2NexBase(): string {
+	const { s2NexURL } = useRuntimeConfig();
+	return s2NexURL.trim().replace(/\/+$/, '');
+}
+
+function s2InternalKey(): string {
+	return (process.env.PN_SPLATOON_WEBSITE_S2_INTERNAL_KEY || process.env.NX_INTERNAL_KEY || '').trim();
+}
+
+function s2RewardsBase(): string {
+	const { rewardsURL } = useRuntimeConfig();
+	const raw = rewardsURL || process.env.REWARDS_EVENTS_URL || '';
+	return raw.trim().replace(/\/+$/, '');
+}
+
+function s2RewardsKey(): string {
+	return (process.env.PN_SPLATOON_WEBSITE_REWARDS_EVENTS_KEY || process.env.REWARDS_EVENTS_KEY || '').trim();
+}
+
+export async function fetchS2Anemo(pid: string): Promise<S2AnemoStatus | null> {
+	const base = s2NexBase();
+	const key = s2InternalKey();
+	if (!base || !key || !/^[1-9][0-9]*$/.test(pid)) {
+		return null;
+	}
+	try {
+		const res = await fetch(`${base}/internal/v1/s2/anemo/${pid}`, {
+			headers: { 'X-Internal-Key': key },
+			signal: AbortSignal.timeout(5000)
+		});
+		if (!res.ok) {
+			return null;
+		}
+		return (await res.json()) as S2AnemoStatus;
+	} catch (e) {
+		logger.warn({ err: String(e) }, 'Splatoon 2 Anemo status fetch failed');
+		return null;
+	}
+}
+
+export async function putS2Anemo(pid: string, order: S2AnemoOrder): Promise<S2AnemoStatus | null> {
+	const base = s2NexBase();
+	const key = s2InternalKey();
+	if (!base || !key || !/^[1-9][0-9]*$/.test(pid)) {
+		return null;
+	}
+	try {
+		const res = await fetch(`${base}/internal/v1/s2/anemo/${pid}`, {
+			method: 'PUT',
+			headers: {
+				'Content-Type': 'application/json',
+				'X-Internal-Key': key
+			},
+			body: JSON.stringify(order),
+			signal: AbortSignal.timeout(5000)
+		});
+		if (!res.ok) {
+			return null;
+		}
+		return (await res.json()) as S2AnemoStatus;
+	} catch (e) {
+		logger.warn({ err: String(e) }, 'Splatoon 2 Anemo order put failed');
+		return null;
+	}
+}
+
+export async function deleteS2Anemo(pid: string): Promise<S2AnemoStatus | null> {
+	const base = s2NexBase();
+	const key = s2InternalKey();
+	if (!base || !key || !/^[1-9][0-9]*$/.test(pid)) {
+		return null;
+	}
+	try {
+		const res = await fetch(`${base}/internal/v1/s2/anemo/${pid}`, {
+			method: 'DELETE',
+			headers: { 'X-Internal-Key': key },
+			signal: AbortSignal.timeout(5000)
+		});
+		if (!res.ok) {
+			return null;
+		}
+		return (await res.json()) as S2AnemoStatus;
+	} catch (e) {
+		logger.warn({ err: String(e) }, 'Splatoon 2 Anemo order cancel failed');
+		return null;
+	}
+}
+
+export async function fetchS2PlayLogs(pid: string): Promise<S2PlayLogEntry[] | null> {
+	const base = s2NexBase();
+	const key = s2InternalKey();
+	if (!base || !key || !/^[1-9][0-9]*$/.test(pid)) {
+		return null;
+	}
+	try {
+		const res = await fetch(`${base}/internal/v1/s2/playlogs/${pid}`, {
+			headers: { 'X-Internal-Key': key },
+			signal: AbortSignal.timeout(5000)
+		});
+		if (!res.ok) {
+			return null;
+		}
+		const body = (await res.json()) as { entries?: S2PlayLogEntry[] };
+		return Array.isArray(body.entries) ? body.entries : [];
+	} catch (e) {
+		logger.warn({ err: String(e) }, 'Splatoon 2 PlayLog history fetch failed');
+		return null;
+	}
+}
+
+type RawRewardsShop = {
+	balance?: number;
+	items?: {
+		item: string;
+		game_ref: string;
+		slot: string;
+		name: string;
+		price: number;
+		owned?: boolean;
+	}[];
+};
+
+export async function fetchS2RewardsShop(account: string): Promise<{ available: boolean; balance: number; items: S2RewardsGearItem[] }> {
+	const base = s2RewardsBase();
+	const key = s2RewardsKey();
+	if (!base || !key) {
+		return { available: false, balance: 0, items: [] };
+	}
+	const q = new URLSearchParams({ game: 'splatoon-2' });
+	if (account) {
+		q.set('account', account);
+	}
+	try {
+		const res = await fetch(`${base}/internal/v1/adapter/shop?${q.toString()}`, {
+			headers: { 'X-Internal-Key': key },
+			signal: AbortSignal.timeout(5000)
+		});
+		if (!res.ok) {
+			return { available: false, balance: 0, items: [] };
+		}
+		const raw = (await res.json()) as RawRewardsShop;
+		const items: S2RewardsGearItem[] = [];
+		for (const it of raw.items ?? []) {
+			const parsed = parseS2GameRef(it.game_ref);
+			if (!parsed) {
+				continue;
+			}
+			items.push({
+				item: it.item,
+				game_ref: it.game_ref,
+				slot: it.slot,
+				name: it.name,
+				price: it.price,
+				owned: Boolean(it.owned),
+				gear_kind: parsed.gearKind,
+				gear_id: parsed.gearId,
+				main_skill: parsed.mainSkill
+			});
+		}
+		return {
+			available: true,
+			balance: typeof raw.balance === 'number' ? raw.balance : 0,
+			items
+		};
+	} catch (e) {
+		logger.warn({ err: String(e) }, 'OpenPak Rewards Splatoon 2 shop fetch failed');
+		return { available: false, balance: 0, items: [] };
+	}
+}
+
+export type RewardsRedeemOutcome = { ok: true; balance: number } | { ok: false; status: number; code: string; message: string; balance?: number };
+
+export async function redeemS2RewardsItem(
+	account: string,
+	gameRef: string,
+	expectedPrice: number,
+	transId: string
+): Promise<RewardsRedeemOutcome> {
+	const base = s2RewardsBase();
+	const key = s2RewardsKey();
+	if (!base || !key) {
+		return { ok: false, status: 503, code: 'unavailable', message: 'Rewards service unavailable' };
+	}
+	try {
+		const res = await fetch(`${base}/internal/v1/adapter/redeem`, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				'X-Internal-Key': key
+			},
+			body: JSON.stringify({
+				account,
+				game: 'splatoon-2',
+				game_ref: gameRef,
+				expected_price: expectedPrice,
+				trans_id: transId
+			}),
+			signal: AbortSignal.timeout(5000)
+		});
+		const body = (await res.json().catch(() => ({}))) as { balance?: number; code?: string; error?: string };
+		if (res.ok) {
+			return { ok: true, balance: typeof body.balance === 'number' ? body.balance : 0 };
+		}
+		return {
+			ok: false,
+			status: res.status,
+			code: body.code || 'error',
+			message: body.error || 'Could not redeem item',
+			balance: body.balance
+		};
+	} catch (e) {
+		logger.warn({ err: String(e) }, 'OpenPak Rewards redeem failed');
+		return { ok: false, status: 502, code: 'unavailable', message: 'Rewards service unavailable' };
+	}
 }

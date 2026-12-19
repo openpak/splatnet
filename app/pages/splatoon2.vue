@@ -4,6 +4,7 @@ import {
 	filterS2LeagueBoards,
 	formatS2Power,
 	isS2WindowActive,
+	s2GearKindKey,
 	s2LeagueMode,
 	s2RuleKeyFromCode,
 	s2WeaponLabel
@@ -16,9 +17,9 @@ useHead({
 	meta: [{ name: 'description', content: t('s2.lede') }]
 });
 
-type S2Tab = 'rotations' | 'salmon' | 'league' | 'xpower' | 'splatfest';
+type S2Tab = 'rotations' | 'salmon' | 'league' | 'xpower' | 'splatfest' | 'shop' | 'history';
 const route = useRoute();
-const validTabs: readonly S2Tab[] = ['rotations', 'salmon', 'league', 'xpower', 'splatfest'];
+const validTabs: readonly S2Tab[] = ['rotations', 'salmon', 'league', 'xpower', 'splatfest', 'shop', 'history'];
 const initialTab = validTabs.includes(route.query.tab as S2Tab) ? (route.query.tab as S2Tab) : 'rotations';
 const tab = ref<S2Tab>(initialTab);
 
@@ -27,13 +28,76 @@ const tabs = computed<{ id: S2Tab; label: string }[]>(() => [
 	{ id: 'salmon', label: t('s2.tabs.salmon') },
 	{ id: 'league', label: t('s2.tabs.league') },
 	{ id: 'xpower', label: t('s2.tabs.xpower') },
-	{ id: 'splatfest', label: t('s2.tabs.splatfest') }
+	{ id: 'splatfest', label: t('s2.tabs.splatfest') },
+	{ id: 'shop', label: t('s2.tabs.shop') },
+	{ id: 'history', label: t('s2.tabs.history') }
 ]);
 
+const reqHeaders = useRequestHeaders(['cookie']);
 const { data: schedules, pending: schedPending, refresh: refreshSchedules } = await useFetch<S2SchedulesResponse>('/api/s2/schedules', { server: true });
 const { data: leagues, pending: leaguePending, refresh: refreshLeagues } = await useFetch<S2LeagueResponse>('/api/s2/league', { server: true });
 const { data: xpowers, pending: xpowerPending, refresh: refreshXPowers } = await useFetch<S2XPowerResponse>('/api/s2/xpower', { server: true });
 const { data: festData, pending: festPending, refresh: refreshFest } = await useFetch<S2SplatfestResponse>('/api/s2/splatfest', { server: true });
+const { data: shopData, pending: shopPending, refresh: refreshShop } = await useFetch<S2ShopResponse>('/api/s2/shop', { server: true, headers: reqHeaders });
+const { data: historyData, pending: historyPending, refresh: refreshHistory } = await useFetch<S2HistoryResponse>('/api/s2/history', { server: true, headers: reqHeaders });
+
+const shopBusy = ref(false);
+const shopMessage = ref('');
+const shopError = ref('');
+
+async function placeOrder(payload: { source: 'annie'; offer_id: string } | { source: 'rewards'; game_ref: string }) {
+	shopBusy.value = true;
+	shopMessage.value = '';
+	shopError.value = '';
+	try {
+		await $fetch('/api/s2/shop/order', { method: 'POST', body: payload });
+		shopMessage.value = t('s2.shop.ordered_ok');
+		await refreshShop();
+	} catch (e: unknown) {
+		const err = e as { data?: { statusMessage?: string }; statusMessage?: string };
+		shopError.value = err?.data?.statusMessage || err?.statusMessage || t('s2.shop.order_err');
+	} finally {
+		shopBusy.value = false;
+	}
+}
+
+async function cancelOrder() {
+	shopBusy.value = true;
+	shopMessage.value = '';
+	shopError.value = '';
+	try {
+		await $fetch('/api/s2/shop/order', { method: 'DELETE' });
+		shopMessage.value = t('s2.shop.cancelled_ok');
+		await refreshShop();
+	} catch {
+		shopError.value = t('s2.shop.order_err');
+	} finally {
+		shopBusy.value = false;
+	}
+}
+
+const skillName = (id: number): string => {
+	const s2Key = `s2.skills.${id}`;
+	const s2Val = t(s2Key);
+	if (s2Val !== s2Key) {
+		return s2Val;
+	}
+	const s1Key = `abilities.${id}`;
+	const s1Val = t(s1Key);
+	return s1Val === s1Key ? `#${id}` : s1Val;
+};
+
+const gearKindLabel = (kind: number): string => t(`live.${s2GearKindKey(kind)}`);
+
+const historyKindLabel = (kind: string): string => {
+	if (kind === 'vs') {
+		return t('s2.history.kind_vs');
+	}
+	if (kind === 'salmon_run') {
+		return t('s2.tabs.salmon');
+	}
+	return t('s2.history.kind_playlog');
+};
 
 useLive(() => {
 	void refreshSchedules();
@@ -43,6 +107,10 @@ useLive(() => {
 		void refreshXPowers();
 	} else if (tab.value === 'splatfest') {
 		void refreshFest();
+	} else if (tab.value === 'shop') {
+		void refreshShop();
+	} else if (tab.value === 'history') {
+		void refreshHistory();
 	}
 }, 60);
 
@@ -53,6 +121,10 @@ watch(tab, (value) => {
 		void refreshXPowers();
 	} else if (value === 'splatfest') {
 		void refreshFest();
+	} else if (value === 'shop') {
+		void refreshShop();
+	} else if (value === 'history') {
+		void refreshHistory();
 	}
 });
 
@@ -566,6 +638,249 @@ const festTeamName = (festId: number, idx: number): string => {
           </section>
         </div>
       </template>
+    </section>
+
+    <section
+      v-show="tab === 'shop'"
+      id="s2-panel-shop"
+      role="tabpanel"
+      aria-labelledby="s2-tab-shop"
+    >
+      <p
+        v-if="shopPending && !shopData"
+        class="empty"
+      >
+        {{ $t('loading') }}
+      </p>
+      <template v-else-if="shopData">
+        <div class="card s2-shop-bar">
+          <div>
+            <h2>{{ $t('s2.shop.title') }}</h2>
+            <p class="lede">
+              {{ $t('s2.shop.lede') }}
+            </p>
+          </div>
+          <div class="s2-shop-status">
+            <span
+              v-if="shopData.signedIn && shopData.rewardsAvailable"
+              class="badge ok"
+            >{{ $t('s2.shop.balance', { pts: formatNum(shopData.balance) }) }}</span>
+            <a
+              v-if="!shopData.signedIn"
+              class="btn primary"
+              href="/auth/login?next=%2Fsplatoon2%3Ftab%3Dshop"
+            >{{ $t('nav.signin') }}</a>
+            <a
+              v-else-if="!shopData.switchLinked"
+              class="btn"
+              href="https://openpak.org/account"
+            >{{ $t('s2.shop.link_switch') }}</a>
+            <a
+              v-else
+              class="btn ghost"
+              href="https://openpak.org/account/rewards"
+            >{{ $t('s2.shop.open_rewards') }}</a>
+          </div>
+        </div>
+
+        <p
+          v-if="shopMessage"
+          class="card s2-msg ok"
+          role="status"
+        >
+          {{ shopMessage }}
+        </p>
+        <p
+          v-if="shopError"
+          class="card s2-msg err"
+          role="alert"
+        >
+          {{ shopError }}
+        </p>
+
+        <article
+          v-if="shopData.anemo?.pending"
+          class="card s2-pending"
+        >
+          <div>
+            <span class="badge ok">{{ $t('s2.shop.pending_badge') }}</span>
+            <h3>{{ shopData.anemo.pending.label || `#${shopData.anemo.pending.gear_id}` }}</h3>
+            <p>
+              {{ gearKindLabel(shopData.anemo.pending.gear_kind) }} · {{ skillName(shopData.anemo.pending.main_skill) }} ·
+              {{ shopData.anemo.pending.price === 0 ? $t('s2.shop.free_murch') : $t('s2.shop.cash_price', { price: formatNum(shopData.anemo.pending.price) }) }}
+            </p>
+            <p class="empty">
+              {{ $t('s2.shop.pickup_hint') }}
+            </p>
+          </div>
+          <button
+            class="btn"
+            :disabled="shopBusy"
+            @click="cancelOrder"
+          >
+            {{ $t('s2.shop.cancel') }}
+          </button>
+        </article>
+
+        <section
+          v-if="shopData.rewardsItems.length"
+          class="phase"
+        >
+          <h2>{{ $t('s2.shop.rewards_title') }}</h2>
+          <p class="lede">
+            {{ $t('s2.shop.rewards_hint') }}
+          </p>
+          <div class="s2-grid">
+            <article
+              v-for="item in shopData.rewardsItems"
+              :key="item.item"
+              class="card s2-gear-card"
+            >
+              <div class="s2-gear-meta">
+                <span class="badge">{{ gearKindLabel(item.gear_kind) }}</span>
+                <span
+                  v-if="item.owned"
+                  class="badge ok"
+                >{{ $t('s2.shop.owned') }}</span>
+                <span
+                  v-else
+                  class="badge"
+                >{{ $t('s2.shop.pts_price', { pts: formatNum(item.price) }) }}</span>
+              </div>
+              <h3>{{ item.name }}</h3>
+              <p class="s2-rule">
+                {{ skillName(item.main_skill) }}
+              </p>
+              <button
+                class="btn primary"
+                :disabled="shopBusy || !shopData.signedIn || !shopData.switchLinked"
+                @click="placeOrder({ source: 'rewards', game_ref: item.game_ref })"
+              >
+                {{ item.owned ? $t('s2.shop.send_murch') : $t('s2.shop.redeem_order') }}
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <section class="phase">
+          <h2>{{ $t('s2.shop.annie_title') }}</h2>
+          <p class="lede">
+            {{ $t('s2.shop.annie_hint') }}
+          </p>
+          <div class="s2-grid">
+            <article
+              v-for="offer in shopData.annie"
+              :key="offer.offer_id"
+              class="card s2-gear-card"
+            >
+              <div class="s2-gear-meta">
+                <span class="badge">{{ gearKindLabel(offer.gear_kind) }}</span>
+                <span class="badge">{{ offer.brand }}</span>
+              </div>
+              <h3>{{ offer.name }}</h3>
+              <p class="s2-rule">
+                {{ skillName(offer.main_skill) }}
+              </p>
+              <p class="empty">
+                {{ $t('s2.shop.cash_price', { price: formatNum(offer.price) }) }} · {{ $t('page.until') }} {{ formatShortTime(offer.ends_at) }}
+              </p>
+              <button
+                class="btn"
+                :disabled="shopBusy || !shopData.signedIn || !shopData.switchLinked || !shopData.nexAvailable"
+                @click="placeOrder({ source: 'annie', offer_id: offer.offer_id })"
+              >
+                {{ $t('s2.shop.order_murch') }}
+              </button>
+            </article>
+          </div>
+        </section>
+      </template>
+    </section>
+
+    <section
+      v-show="tab === 'history'"
+      id="s2-panel-history"
+      role="tabpanel"
+      aria-labelledby="s2-tab-history"
+    >
+      <p
+        v-if="historyPending && !historyData"
+        class="empty"
+      >
+        {{ $t('loading') }}
+      </p>
+      <div
+        v-else-if="!historyData?.signedIn"
+        class="card empty-card"
+      >
+        <h2>{{ $t('s2.history.signin_title') }}</h2>
+        <p>{{ $t('s2.history.signin_hint') }}</p>
+        <p>
+          <a
+            class="btn primary"
+            href="/auth/login?next=%2Fsplatoon2%3Ftab%3Dhistory"
+          >{{ $t('nav.signin') }}</a>
+        </p>
+      </div>
+      <div
+        v-else-if="!historyData.switchLinked"
+        class="card empty-card"
+      >
+        <h2>{{ $t('s2.history.unlinked_title') }}</h2>
+        <p>{{ $t('s2.history.unlinked_hint') }}</p>
+        <p>
+          <a
+            class="btn"
+            href="https://openpak.org/account"
+          >{{ $t('s2.shop.link_switch') }}</a>
+        </p>
+      </div>
+      <div
+        v-else-if="!historyData.available"
+        class="card empty-card"
+      >
+        <h2>{{ $t('s2.nex_off') }}</h2>
+        <p>{{ $t('s2.nex_off_hint') }}</p>
+      </div>
+      <div
+        v-else-if="!historyData.entries.length"
+        class="card empty-card"
+      >
+        <h2>{{ $t('s2.history.none') }}</h2>
+        <p>{{ $t('s2.history.none_hint') }}</p>
+      </div>
+      <div v-else>
+        <p class="lede">
+          {{ $t('s2.history.rewards_note') }}
+        </p>
+        <div class="card s2-table-wrap">
+          <table class="s2-table">
+            <thead>
+              <tr>
+                <th>{{ $t('live.upload') }}</th>
+                <th>{{ $t('titles.mode') }}</th>
+                <th>{{ $t('s2.history.col_ref') }}</th>
+                <th class="num">
+                  {{ $t('s2.history.col_size') }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="entry in historyData.entries"
+                :key="entry.id"
+              >
+                <td>{{ formatTime(entry.recorded_at) }}</td>
+                <td><span class="badge">{{ historyKindLabel(entry.kind) }}</span></td>
+                <td>{{ entry.data_id ? `#${entry.data_id}` : (entry.meta || entry.kind) }}</td>
+                <td class="num">
+                  {{ formatNum(entry.payload_bytes) }} B
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </div>
 </template>

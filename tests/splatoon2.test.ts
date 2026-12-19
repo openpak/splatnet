@@ -2,9 +2,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+	buildAnnieShop,
 	filterS2LeagueBoards,
 	formatS2Power,
 	isS2WindowActive,
+	parseS2GameRef,
+	s2GearKindKey,
 	s2LeagueMode,
 	s2RuleKeyFromCode,
 	s2WeaponLabel
@@ -63,5 +66,23 @@ describe('splatoon2 helpers', () => {
 		assert.equal(s2WeaponLabel(-1), '?');
 		assert.equal(s2WeaponLabel(-2), '??');
 		assert.equal(s2WeaponLabel(40), '#40');
+	});
+
+	it('parses valid Rewards game_ref tuples and rejects bad ones', () => {
+		assert.deepEqual(parseS2GameRef('2:3000:201:0'), { gearKind: 2, gearId: 3000, mainSkill: 201, price: 0 });
+		assert.equal(parseS2GameRef('3:3000:201:0'), null);
+		assert.equal(parseS2GameRef('2:3000'), null);
+		assert.equal(s2GearKindKey(0), 'shoes');
+		assert.equal(s2GearKindKey(1), 'clothes');
+		assert.equal(s2GearKindKey(2), 'head');
+	});
+
+	it('builds 6 deterministic unique Annie Gear Shop offers per window', () => {
+		const t = Date.parse('2026-12-19T06:30:00Z');
+		const a = buildAnnieShop(t);
+		const b = buildAnnieShop(t);
+		assert.equal(a.length, 6);
+		assert.deepEqual(a, b);
+		assert.equal(new Set(a.map(o => `${o.gear_kind}:${o.gear_id}`)).size, 6);
 	});
 });

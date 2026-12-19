@@ -6,5 +6,5 @@ export default defineEventHandler((event) => {
 	const enabled = !!ssoConfig();
 	const s = currentSession(event);
 
-	return { enabled, signedIn: !!s, name: s?.name || '', linked: !!s?.pid };
+	return { enabled, signedIn: !!s, name: s?.name || '', linked: !!s?.pid, switchLinked: !!s?.switchPid };
 });
