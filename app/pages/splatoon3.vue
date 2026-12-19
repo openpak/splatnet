@@ -49,6 +49,29 @@ const { data: shopData, pending: shopPending, refresh: refreshShop } = await use
 const shopBusy = ref(false);
 const shopMessage = ref('');
 const shopError = ref('');
+const shopSlotFilter = ref<'all' | 'head' | 'clothes' | 'shoes'>('all');
+const shopSearch = ref('');
+const shopLimit = ref(36);
+
+watch([shopSlotFilter, shopSearch], () => {
+	shopLimit.value = 36;
+});
+
+const filteredRewardsItems = computed(() => {
+	const all = shopData.value?.rewardsItems ?? [];
+	const q = shopSearch.value.trim().toLowerCase();
+	return all.filter((it) => {
+		if (shopSlotFilter.value !== 'all' && s3GearKindKey(it.gear_kind) !== shopSlotFilter.value) {
+			return false;
+		}
+		if (!q) {
+			return true;
+		}
+		return it.name.toLowerCase().includes(q) || skillName(it.main_skill).toLowerCase().includes(q);
+	});
+});
+
+const visibleRewardsItems = computed(() => filteredRewardsItems.value.slice(0, shopLimit.value));
 
 async function placeOrder(payload: { source: 'gesotown'; offer_id: string } | { source: 'rewards'; game_ref: string }) {
 	shopBusy.value = true;
@@ -640,36 +663,106 @@ const formatNum = (n: number): string => n.toLocaleString(locale.value);
           <p class="lede">
             {{ $t('s3.shop.rewards_hint') }}
           </p>
-          <div class="s2-grid">
-            <article
-              v-for="item in shopData.rewardsItems"
-              :key="item.item"
-              class="card s2-gear-card"
+          <div class="s2-shop-controls">
+            <div class="s2-filters">
+              <button
+                class="tab"
+                :class="{ active: shopSlotFilter === 'all' }"
+                @click="shopSlotFilter = 'all'"
+              >
+                {{ $t('s2.filter_all') }} ({{ formatNum(shopData.rewardsItems.length) }})
+              </button>
+              <button
+                class="tab"
+                :class="{ active: shopSlotFilter === 'head' }"
+                @click="shopSlotFilter = 'head'"
+              >
+                {{ $t('live.head') }}
+              </button>
+              <button
+                class="tab"
+                :class="{ active: shopSlotFilter === 'clothes' }"
+                @click="shopSlotFilter = 'clothes'"
+              >
+                {{ $t('live.clothes') }}
+              </button>
+              <button
+                class="tab"
+                :class="{ active: shopSlotFilter === 'shoes' }"
+                @click="shopSlotFilter = 'shoes'"
+              >
+                {{ $t('live.shoes') }}
+              </button>
+            </div>
+            <input
+              v-model="shopSearch"
+              class="s2-search"
+              type="search"
+              :placeholder="$t('s2.shop.search_placeholder')"
+              :aria-label="$t('s2.shop.search_placeholder')"
             >
-              <div class="s2-gear-meta">
-                <span class="badge">{{ gearKindLabel(item.gear_kind) }}</span>
-                <span
-                  v-if="item.owned"
-                  class="badge ok"
-                >{{ $t('s2.shop.owned') }}</span>
-                <span
-                  v-else
-                  class="badge"
-                >{{ $t('s2.shop.pts_price', { pts: formatNum(item.price) }) }}</span>
-              </div>
-              <h3>{{ item.name }}</h3>
-              <p class="s2-rule">
-                {{ skillName(item.main_skill) }}
+          </div>
+          <p
+            v-if="!filteredRewardsItems.length"
+            class="empty"
+          >
+            {{ $t('s2.shop.no_matches') }}
+          </p>
+          <template v-else>
+            <div class="s2-grid">
+              <article
+                v-for="item in visibleRewardsItems"
+                :key="item.item"
+                class="card s2-gear-card"
+              >
+                <div class="s2-gear-meta">
+                  <span class="badge">{{ gearKindLabel(item.gear_kind) }}</span>
+                  <span
+                    v-if="item.owned"
+                    class="badge ok"
+                  >{{ $t('s2.shop.owned') }}</span>
+                  <span
+                    v-else
+                    class="badge"
+                  >{{ $t('s2.shop.pts_price', { pts: formatNum(item.price) }) }}</span>
+                </div>
+                <img
+                  v-if="item.preview_url"
+                  class="s2-gear-img"
+                  :src="item.preview_url"
+                  :alt="item.name"
+                  width="96"
+                  height="96"
+                  loading="lazy"
+                >
+                <h3>{{ item.name }}</h3>
+                <p class="s2-rule">
+                  {{ skillName(item.main_skill) }}
+                </p>
+                <button
+                  class="btn primary"
+                  :disabled="shopBusy || !shopData.signedIn || !shopData.switchLinked || !shopData.nplnAvailable"
+                  @click="placeOrder({ source: 'rewards', game_ref: item.game_ref })"
+                >
+                  {{ item.owned ? $t('s3.shop.send_murch') : $t('s2.shop.redeem_order') }}
+                </button>
+              </article>
+            </div>
+            <div
+              v-if="filteredRewardsItems.length > visibleRewardsItems.length"
+              class="s2-load-more"
+            >
+              <p class="empty">
+                {{ $t('s2.shop.showing_count', { shown: formatNum(visibleRewardsItems.length), total: formatNum(filteredRewardsItems.length) }) }}
               </p>
               <button
-                class="btn primary"
-                :disabled="shopBusy || !shopData.signedIn || !shopData.switchLinked || !shopData.nplnAvailable"
-                @click="placeOrder({ source: 'rewards', game_ref: item.game_ref })"
+                class="btn"
+                @click="shopLimit += 36"
               >
-                {{ item.owned ? $t('s3.shop.send_murch') : $t('s2.shop.redeem_order') }}
+                {{ $t('s2.shop.show_more') }}
               </button>
-            </article>
-          </div>
+            </div>
+          </template>
         </section>
 
         <section class="phase">
@@ -687,6 +780,15 @@ const formatNum = (n: number): string => n.toLocaleString(locale.value);
                 <span class="badge">{{ gearKindLabel(offer.gear_kind) }}</span>
                 <span class="badge">{{ offer.brand }}</span>
               </div>
+              <img
+                v-if="offer.preview_url"
+                class="s2-gear-img"
+                :src="offer.preview_url"
+                :alt="offer.name"
+                width="96"
+                height="96"
+                loading="lazy"
+              >
               <h3>{{ offer.name }}</h3>
               <p class="s2-rule">
                 {{ skillName(offer.main_skill) }}

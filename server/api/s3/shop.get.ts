@@ -11,6 +11,20 @@ export default defineEventHandler(async (event): Promise<S3ShopResponse> => {
 		fetchS3RewardsShop(session?.account ?? '')
 	]);
 
+	const previewByGear = new Map<string, string>();
+	for (const item of rewards.items) {
+		if (item.preview_url) {
+			const k = `${item.gear_kind}:${item.gear_id}`;
+			if (!previewByGear.has(k)) {
+				previewByGear.set(k, item.preview_url);
+			}
+		}
+	}
+	const offers = buildS3GesoTownShop().map((o) => {
+		const preview_url = previewByGear.get(`${o.gear_kind}:${o.gear_id}`);
+		return preview_url ? { ...o, preview_url } : o;
+	});
+
 	return {
 		signedIn: Boolean(session),
 		switchLinked: Boolean(switchPid),
@@ -18,7 +32,7 @@ export default defineEventHandler(async (event): Promise<S3ShopResponse> => {
 		rewardsAvailable: rewards.available,
 		balance: rewards.balance,
 		gesotown,
-		offers: buildS3GesoTownShop(),
+		offers,
 		rewardsItems: rewards.items
 	};
 });

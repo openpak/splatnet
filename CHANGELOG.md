@@ -3,6 +3,10 @@
 Note: the early history below is the upstream project (Pretendo Splatoon-Website);
 OpenPak work starts at the port/fork commit.
 
+## v0.8.3 — 2026-12-19
+
+- **Splatoon 3 & Splatoon 2 Gear Shop preview images & catalog filters (`openpak/prds#616`, `openpak/prds#613`):** render Rewards gear PNG preview images on all Splatoon 3 GesoTown and OpenPak Rewards cards (matching all 879 active v11.3.0 items) alongside slot filter tabs, search input, and incremental pagination, plus Splatoon 2 preview art and RomFS-verified Annie drops.
+
 ## v0.8.2 — 2026-12-19
 
 - **Splatoon 3 GesoTown & OpenPak Rewards Gear Shop (`/splatoon3?tab=shop`, `openpak/prds#616`):** added the GesoTown & Rewards tab to `/splatoon3` with six deterministic 2-hour rotating GesoTown Daily Drops and the 9-item Splatoon 3 OpenPak Rewards gear catalog, backed by `/api/s3/shop` and `/api/s3/shop/order` (`POST`/`DELETE`) wired to `openpak-splatoon-3` (`/internal/v1/s3/gesotown/{pid}`) and `openpak-rewards` (`/v1/catalog?kind=game_cosmetic`, `/internal/v1/adapter/{shop,redeem}`), with full `en_US`/`es_ES`/`ja_JP` translations.

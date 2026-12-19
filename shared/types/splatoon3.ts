@@ -129,6 +129,7 @@ export type S3GesoTownOffer = {
 	main_skill: number;
 	price: number;
 	ends_at: string;
+	preview_url?: string;
 };
 
 export type S3RewardsGearItem = {
@@ -141,6 +142,7 @@ export type S3RewardsGearItem = {
 	gear_kind: number;
 	gear_id: number;
 	main_skill: number;
+	preview_url?: string;
 };
 
 export type S3ShopResponse = {
