@@ -22,6 +22,10 @@ Quadlet `openpak-splatnet` on the primary box, network `openpak.network`, HTTP 8
 `splatnet-web` on the `web` entrypoint for `splat.openpak.org` and `splatnet.openpak.org`. Once the owner confirms the Cloudflare name `splat.openpak.org` (tunnel to `http://localhost:20120`) is live, add a `redirectRegex` middleware on the `splatnet-web` router sending `^https?://splatnet.openpak.org/(.*)` to `https://splat.openpak.org/${1}` (permanent). The public name is a Cloudflare
 hostname.
 
+### Public Splatfest feeds (CORS)
+
+`GET /api/splatfest`, `/api/s2/splatfest` and `/api/s3/fests` are public, read-only and carry no cookies or credentials. `nuxt.config.ts` `routeRules` serve them with `Access-Control-Allow-Origin: *` (methods `GET, OPTIONS`) so the OpenPak Community desktop and web builds can read them cross-origin for their Splatfest page. The Android and iOS builds use native HTTP and do not need CORS. Keep every other route same-origin.
+
 ## Sign-in (openpak.org single sign-on)
 
 Client `opensplat`; the contract is `docs/sso.md` in the website repo. `/auth/login` redirects to

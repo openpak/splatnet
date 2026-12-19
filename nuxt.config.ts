@@ -2,6 +2,13 @@
 export default defineNuxtConfig({
 	compatibilityDate: '2025-07-15',
 	modules: ['@nuxtjs/i18n', '@nuxt/eslint'],
+	// The OpenPak Community app (desktop, web) reads these public, read-only Splatfest feeds
+	// cross-origin. No cookies or credentials are involved, so any origin may read them.
+	routeRules: {
+		'/api/splatfest': { cors: true, headers: { 'Access-Control-Allow-Methods': 'GET, OPTIONS' } },
+		'/api/s2/splatfest': { cors: true, headers: { 'Access-Control-Allow-Methods': 'GET, OPTIONS' } },
+		'/api/s3/fests': { cors: true, headers: { 'Access-Control-Allow-Methods': 'GET, OPTIONS' } }
+	},
 	typescript: {
 		typeCheck: true
 	},
