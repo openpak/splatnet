@@ -604,14 +604,14 @@
 		},
 		"history": {
 			"signin_title": "バトル履歴を見るにはログインしてください",
-			"signin_hint": "OpenPakアカウントでログインすると、Splatoon 2のPlayLog・バトル履歴が表示されます。",
+			"signin_hint": "OpenPakアカウントでログインすると、最近のSplatoon 2のバトル履歴が表示されます。",
 			"unlinked_title": "Nintendo Switchが連携されていません",
 			"unlinked_hint": "openpak.orgでNintendo Switchを連携すると、Splatoon 2のバトル履歴を表示できます。",
 			"none": "Splatoon 2のバトル履歴はまだありません",
 			"none_hint": "Splatoon 2でオンラインバトルやサーモンランをプレイすると履歴が表示され、OpenPak Rewardsポイントも獲得できます。",
 			"rewards_note": "Splatoon 2のオンラインバトル完了ごとにOpenPak Rewards +1ptを獲得できます（1日上限あり）。",
 			"kind_vs": "バトル",
-			"kind_playlog": "PlayLog",
+			"kind_playlog": "バトル",
 			"col_ref": "参照",
 			"col_size": "サイズ"
 		},
@@ -646,7 +646,7 @@
 			"201": "メイン性能アップ"
 		},
 		"rotations_off": "Splatoon 2のスケジュールは現在接続されていません。",
-		"rotations_off_hint": "BCATスケジュールサービスに接続されると、ステージとサーモンランの予定が表示されます。",
+		"rotations_off_hint": "ライブスケジュールサービスに接続されると、ステージとサーモンランの予定が表示されます。",
 		"salmon_none": "予定されているサーモンランはありません。",
 		"salmon_none_hint": "次のサーモンランのスケジュールが公開されると、ここに表示されます。",
 		"open_now": "開催中",

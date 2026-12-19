@@ -99,6 +99,13 @@ const historyKindLabel = (kind: string): string => {
 	return t('s2.history.kind_playlog');
 };
 
+const formatBytes = (bytes: number): string => {
+	if (bytes >= 1024) {
+		return `${(bytes / 1024).toFixed(1)} KB`;
+	}
+	return `${formatNum(bytes)} B`;
+};
+
 useLive(() => {
 	void refreshSchedules();
 	if (tab.value === 'league') {
@@ -975,9 +982,9 @@ const festTeamName = (festId: number, idx: number): string => {
               >
                 <td>{{ formatTime(entry.recorded_at) }}</td>
                 <td><span class="badge">{{ historyKindLabel(entry.kind) }}</span></td>
-                <td>{{ entry.data_id ? `#${entry.data_id}` : (entry.meta || entry.kind) }}</td>
+                <td>{{ entry.data_id ? `#${entry.data_id}` : (entry.meta || historyKindLabel(entry.kind)) }}</td>
                 <td class="num">
-                  {{ formatNum(entry.payload_bytes) }} B
+                  {{ formatBytes(entry.payload_bytes) }}
                 </td>
               </tr>
             </tbody>

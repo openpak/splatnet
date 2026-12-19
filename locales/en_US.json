@@ -604,14 +604,14 @@
 		},
 		"history": {
 			"signin_title": "Sign in to view Battle History",
-			"signin_hint": "Your recent Splatoon 2 PlayLog and battle uploads appear here once you sign in with your OpenPak account.",
+			"signin_hint": "Your recent Splatoon 2 battle history appears here once you sign in with your OpenPak account.",
 			"unlinked_title": "No Nintendo Switch linked",
 			"unlinked_hint": "Link your Nintendo Switch on openpak.org so OpenSplat can load your Splatoon 2 battle history.",
 			"none": "No Splatoon 2 battles recorded yet",
 			"none_hint": "Finish an online Turf War, Ranked, League, or Salmon Run match in Splatoon 2 to see it here and earn OpenPak Rewards points.",
 			"rewards_note": "Each completed Splatoon 2 online battle earns +1 OpenPak Rewards point (up to the daily cap).",
 			"kind_vs": "VS Battle",
-			"kind_playlog": "PlayLog",
+			"kind_playlog": "Battle",
 			"col_ref": "Reference",
 			"col_size": "Size"
 		},
@@ -646,7 +646,7 @@
 			"201": "Main Power Up"
 		},
 		"rotations_off": "Splatoon 2 schedules are not connected right now.",
-		"rotations_off_hint": "Rotations and Salmon Run shifts appear here when the BCAT schedule service is connected.",
+		"rotations_off_hint": "Rotations and Salmon Run shifts appear here when the live schedule service is connected.",
 		"salmon_none": "No Salmon Run shifts scheduled right now.",
 		"salmon_none_hint": "Upcoming shifts appear here as soon as the next Salmon Run rotation is published.",
 		"open_now": "Open",

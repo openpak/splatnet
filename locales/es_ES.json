@@ -604,14 +604,14 @@
 		},
 		"history": {
 			"signin_title": "Inicia sesión para ver tu historial",
-			"signin_hint": "Tus partidas y registros PlayLog recientes de Splatoon 2 aparecerán aquí al iniciar sesión con tu cuenta de OpenPak.",
+			"signin_hint": "Tu historial reciente de combates de Splatoon 2 aparecerá aquí al iniciar sesión con tu cuenta de OpenPak.",
 			"unlinked_title": "Ninguna Nintendo Switch vinculada",
 			"unlinked_hint": "Vincula tu Nintendo Switch en openpak.org para cargar tu historial de combates de Splatoon 2.",
 			"none": "Aún no hay combates de Splatoon 2 registrados",
 			"none_hint": "Completa un combate territorial, competitivo, en liga o Salmon Run en Splatoon 2 para verlo aquí y ganar puntos de OpenPak Rewards.",
 			"rewards_note": "Cada combate en línea de Splatoon 2 completado otorga +1 punto de OpenPak Rewards (hasta el límite diario).",
 			"kind_vs": "Combate",
-			"kind_playlog": "PlayLog",
+			"kind_playlog": "Combate",
 			"col_ref": "Referencia",
 			"col_size": "Tamaño"
 		},
@@ -646,7 +646,7 @@
 			"201": "Superarma principal"
 		},
 		"rotations_off": "Los horarios de Splatoon 2 no están conectados ahora mismo.",
-		"rotations_off_hint": "Las rotaciones y turnos de Salmon Run aparecerán aquí cuando se conecte el servicio BCAT.",
+		"rotations_off_hint": "Las rotaciones y turnos de Salmon Run aparecerán aquí cuando se conecte el servicio de horarios en vivo.",
 		"salmon_none": "No hay turnos de Salmon Run programados ahora mismo.",
 		"salmon_none_hint": "Los próximos turnos aparecerán aquí en cuanto se publique la siguiente rotación de Salmon Run.",
 		"open_now": "Abierto",
