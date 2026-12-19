@@ -216,16 +216,64 @@ type RawRewardsShop = {
 	}[];
 };
 
+type RawRewardsCatalog = {
+	items?: {
+		id: string;
+		name: string;
+		price?: number | null;
+		game?: {
+			game_id?: string;
+			game_ref?: string;
+			slot?: string;
+			deliverable?: boolean;
+		} | null;
+	}[];
+};
+
 export async function fetchS2RewardsShop(account: string): Promise<{ available: boolean; balance: number; items: S2RewardsGearItem[] }> {
 	const base = s2RewardsBase();
-	const key = s2RewardsKey();
-	if (!base || !key) {
+	if (!base) {
 		return { available: false, balance: 0, items: [] };
 	}
-	const q = new URLSearchParams({ game: 'splatoon-2' });
-	if (account) {
-		q.set('account', account);
+	if (!account) {
+		try {
+			const res = await fetch(`${base}/v1/catalog?kind=game_cosmetic`, { signal: AbortSignal.timeout(5000) });
+			if (!res.ok) {
+				return { available: false, balance: 0, items: [] };
+			}
+			const raw = (await res.json()) as RawRewardsCatalog;
+			const items: S2RewardsGearItem[] = [];
+			for (const it of raw.items ?? []) {
+				if (it.game?.game_id !== 'splatoon-2' || !it.game.deliverable || typeof it.price !== 'number' || !it.game.game_ref) {
+					continue;
+				}
+				const parsed = parseS2GameRef(it.game.game_ref);
+				if (!parsed) {
+					continue;
+				}
+				items.push({
+					item: it.id,
+					game_ref: it.game.game_ref,
+					slot: it.game.slot ?? '',
+					name: it.name,
+					price: it.price,
+					owned: false,
+					gear_kind: parsed.gearKind,
+					gear_id: parsed.gearId,
+					main_skill: parsed.mainSkill
+				});
+			}
+			return { available: true, balance: 0, items };
+		} catch (e) {
+			logger.warn({ err: String(e) }, 'OpenPak Rewards Splatoon 2 public catalog fetch failed');
+			return { available: false, balance: 0, items: [] };
+		}
 	}
+	const key = s2RewardsKey();
+	if (!key) {
+		return { available: false, balance: 0, items: [] };
+	}
+	const q = new URLSearchParams({ game: 'splatoon-2', account });
 	try {
 		const res = await fetch(`${base}/internal/v1/adapter/shop?${q.toString()}`, {
 			headers: { 'X-Internal-Key': key },
