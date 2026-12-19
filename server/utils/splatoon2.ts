@@ -208,6 +208,7 @@ type RawRewardsShop = {
 	balance?: number;
 	items?: {
 		item: string;
+		art?: boolean;
 		game_ref: string;
 		slot: string;
 		name: string;
@@ -221,6 +222,7 @@ type RawRewardsCatalog = {
 		id: string;
 		name: string;
 		price?: number | null;
+		has_preview?: boolean;
 		game?: {
 			game_id?: string;
 			game_ref?: string;
@@ -229,6 +231,8 @@ type RawRewardsCatalog = {
 		} | null;
 	}[];
 };
+
+const REWARDS_PUBLIC_PREVIEW_BASE = 'https://rewards.openpak.org/v1/items';
 
 export async function fetchS2RewardsShop(account: string): Promise<{ available: boolean; balance: number; items: S2RewardsGearItem[] }> {
 	const base = s2RewardsBase();
@@ -260,7 +264,8 @@ export async function fetchS2RewardsShop(account: string): Promise<{ available: 
 					owned: false,
 					gear_kind: parsed.gearKind,
 					gear_id: parsed.gearId,
-					main_skill: parsed.mainSkill
+					main_skill: parsed.mainSkill,
+					...(it.has_preview ? { preview_url: `${REWARDS_PUBLIC_PREVIEW_BASE}/${encodeURIComponent(it.id)}/preview` } : {})
 				});
 			}
 			return { available: true, balance: 0, items };
@@ -298,7 +303,8 @@ export async function fetchS2RewardsShop(account: string): Promise<{ available: 
 				owned: Boolean(it.owned),
 				gear_kind: parsed.gearKind,
 				gear_id: parsed.gearId,
-				main_skill: parsed.mainSkill
+				main_skill: parsed.mainSkill,
+				...(it.art !== false ? { preview_url: `${REWARDS_PUBLIC_PREVIEW_BASE}/${encodeURIComponent(it.item)}/preview` } : {})
 			});
 		}
 		return {

@@ -127,27 +127,37 @@ type AnnieCatalogSeed = {
 	gearId: number;
 	price: number;
 	skills: number[];
+	previewItem: string;
 };
 
+const REWARDS_PREVIEW_BASE = 'https://rewards.openpak.org/v1/items';
+
+// Verified against Splatoon 2 v5.5.2 GearInfo_{Head,Clothes,Shoes}.release.byml and SkillInfo.byml.
 const ANNIE_CATALOG: readonly AnnieCatalogSeed[] = [
-	{ id: 'h-white-headband', name: 'White Headband', brand: 'SquidForce', gearKind: 2, gearId: 1000, price: 2400, skills: [4, 201, 103] },
-	{ id: 'h-urchins-cap', name: 'Urchins Cap', brand: 'Skalop', gearKind: 2, gearId: 2000, price: 4800, skills: [0, 5, 101] },
-	{ id: 'h-lightweight-cap', name: 'Lightweight Cap', brand: 'Inkline', gearKind: 2, gearId: 2001, price: 3200, skills: [3, 4, 200] },
-	{ id: 'h-squidvader-cap', name: 'Squidvader Cap', brand: 'Skalop', gearKind: 2, gearId: 2004, price: 4500, skills: [201, 2, 103] },
-	{ id: 'h-sporty-bobble', name: 'Sporty Bobble Hat', brand: 'Skalop', gearKind: 2, gearId: 5000, price: 5400, skills: [101, 4, 1] },
-	{ id: 'h-visor-skate', name: 'Visor Skate Helmet', brand: 'Skalop', gearKind: 2, gearId: 6000, price: 6800, skills: [103, 5, 200] },
-	{ id: 'c-basic-tee', name: 'Basic Tee', brand: 'SquidForce', gearKind: 1, gearId: 1000, price: 2200, skills: [105, 4, 201] },
-	{ id: 'c-sunny-day-tee', name: 'Sunny-Day Tee', brand: 'Krak-On', gearKind: 1, gearId: 2000, price: 3100, skills: [0, 3, 105] },
-	{ id: 'c-rainy-day-tee', name: 'Rainy-Day Tee', brand: 'Krak-On', gearKind: 1, gearId: 2001, price: 3100, skills: [1, 2, 200] },
-	{ id: 'c-striped-rugby', name: 'Striped Rugby', brand: 'Takoroka', gearKind: 1, gearId: 3000, price: 5200, skills: [4, 201, 105] },
-	{ id: 'c-layered-ls', name: 'Layered LS', brand: 'SquidForce', gearKind: 1, gearId: 5000, price: 4600, skills: [5, 0, 105] },
-	{ id: 'c-neg-longcuff', name: 'Negative Longcuff Sweater', brand: 'Toni Kensa', gearKind: 1, gearId: 7000, price: 11800, skills: [201, 4, 105] },
-	{ id: 's-cream-basics', name: 'Cream Basics', brand: 'Krak-On', gearKind: 0, gearId: 1000, price: 2500, skills: [110, 4, 3] },
-	{ id: 's-blue-lotops', name: 'Blue Lo-Tops', brand: 'Zekko', gearKind: 0, gearId: 2000, price: 4200, skills: [110, 201, 0] },
-	{ id: 's-hunter-hitops', name: 'Hunter Hi-Tops', brand: 'Krak-On', gearKind: 0, gearId: 4000, price: 5600, skills: [4, 110, 109] },
-	{ id: 's-trail-boots', name: 'Trail Boots', brand: 'Inkline', gearKind: 0, gearId: 5000, price: 8200, skills: [110, 200, 1] },
-	{ id: 's-pro-trail-boots', name: 'Pro Trail Boots', brand: 'Inkline', gearKind: 0, gearId: 6000, price: 12400, skills: [201, 110, 5] },
-	{ id: 's-punk-whites', name: 'Punk Whites', brand: 'Rockenberg', gearKind: 0, gearId: 7000, price: 10800, skills: [4, 3, 110] }
+	{ id: 'h-takoroka-mesh', name: 'Takoroka Mesh', brand: 'Takoroka', gearKind: 2, gearId: 1002, price: 2400, skills: [103, 4, 13], previewItem: 'splatoon-2-head-2-1002-12-0' },
+	{ id: 'h-studio-headphones', name: 'Studio Headphones', brand: 'Forge', gearKind: 2, gearId: 5000, price: 5600, skills: [13, 101, 4], previewItem: 'splatoon-2-head-2-5000-0-0' },
+	{ id: 'h-retro-specs', name: 'Retro Specs', brand: 'Splash Mob', gearKind: 2, gearId: 3000, price: 2500, skills: [101, 0, 5], previewItem: 'splatoon-2-head-2-3000-8-0' },
+	{ id: 'h-pilot-goggles', name: 'Pilot Goggles', brand: 'Forge', gearKind: 2, gearId: 3002, price: 8500, skills: [4, 103, 13], previewItem: 'splatoon-2-head-2-3002-10-0' },
+	{ id: 'h-special-forces-beret', name: 'Special Forces Beret', brand: 'Forge', gearKind: 2, gearId: 2004, price: 11800, skills: [103, 5, 12], previewItem: 'splatoon-2-head-2-2004-100-0' },
+	{ id: 'h-urchins-cap', name: 'Urchins Cap', brand: 'Skalop', gearKind: 2, gearId: 1000, price: 2800, skills: [0, 4, 101], previewItem: 'splatoon-2-head-2-1000-10-0' },
+	{ id: 'h-jungle-hat', name: 'Jungle Hat', brand: 'Firefin', gearKind: 2, gearId: 4001, price: 10800, skills: [102, 5, 13], previewItem: 'splatoon-2-head-2-4001-0-0' },
+	{ id: 'h-safari-hat', name: 'Safari Hat', brand: 'Forge', gearKind: 2, gearId: 4000, price: 4600, skills: [3, 4, 12], previewItem: 'splatoon-2-head-2-4000-101-0' },
+	{ id: 'c-varsity-jacket', name: 'Varsity Jacket', brand: 'Zekko', gearKind: 1, gearId: 5003, price: 13500, skills: [0, 104, 13], previewItem: 'splatoon-2-clothes-1-5003-1-0' },
+	{ id: 'c-forge-inkling-parka', name: 'Forge Inkling Parka', brand: 'Forge', gearKind: 1, gearId: 5010, price: 5800, skills: [104, 4, 13], previewItem: 'splatoon-2-clothes-1-5010-3-0' },
+	{ id: 'c-black-inky-rider', name: 'Black Inky Rider', brand: 'Rockenberg', gearKind: 1, gearId: 5006, price: 14200, skills: [104, 4, 5], previewItem: 'splatoon-2-clothes-1-5006-10-0' },
+	{ id: 'c-takoroka-nylon', name: 'Takoroka Nylon Vintage', brand: 'Takoroka', gearKind: 1, gearId: 5001, price: 11500, skills: [5, 13, 104], previewItem: 'splatoon-2-clothes-1-5001-106-0' },
+	{ id: 'c-takoroka-windcrusher', name: 'Takoroka Windcrusher', brand: 'Takoroka', gearKind: 1, gearId: 5018, price: 10200, skills: [4, 0, 104], previewItem: 'splatoon-2-clothes-1-5018-13-0' },
+	{ id: 'c-retro-sweat', name: 'Retro Sweat', brand: 'SquidForce', gearKind: 1, gearId: 7002, price: 10800, skills: [13, 3, 104], previewItem: 'splatoon-2-clothes-1-7002-12-0' },
+	{ id: 'c-white-tee', name: 'White Tee', brand: 'SquidForce', gearKind: 1, gearId: 1000, price: 2200, skills: [104, 4, 13], previewItem: 'splatoon-2-clothes-1-1000-1-0' },
+	{ id: 'c-lumberjack-shirt', name: 'Lumberjack Shirt', brand: 'Rockenberg', gearKind: 1, gearId: 8000, price: 3200, skills: [3, 4, 12], previewItem: 'splatoon-2-clothes-1-8000-0-0' },
+	{ id: 's-punk-whites', name: 'Punk Whites', brand: 'Rockenberg', gearKind: 0, gearId: 6006, price: 7600, skills: [109, 4, 110], previewItem: 'splatoon-2-shoes-0-6006-5-0' },
+	{ id: 's-blue-moto-boots', name: 'Blue Moto Boots', brand: 'Rockenberg', gearKind: 0, gearId: 6003, price: 12800, skills: [4, 109, 13], previewItem: 'splatoon-2-shoes-0-6003-11-0' },
+	{ id: 's-neon-sea-slugs', name: 'Neon Sea Slugs', brand: 'Tentatek', gearKind: 0, gearId: 3002, price: 2800, skills: [12, 109, 4], previewItem: 'splatoon-2-shoes-0-3002-11-0' },
+	{ id: 's-pro-trail-boots', name: 'Pro Trail Boots', brand: 'Inkline', gearKind: 0, gearId: 5002, price: 11800, skills: [13, 109, 110], previewItem: 'splatoon-2-shoes-0-5002-11-0' },
+	{ id: 's-red-hitops', name: 'Red Hi-Tops', brand: 'Krak-On', gearKind: 0, gearId: 2005, price: 4200, skills: [109, 4, 3], previewItem: 'splatoon-2-shoes-0-2005-11-0' },
+	{ id: 's-cyan-trainers', name: 'Cyan Trainers', brand: 'Tentatek', gearKind: 0, gearId: 3004, price: 2800, skills: [4, 110, 111], previewItem: 'splatoon-2-shoes-0-3004-109-0' },
+	{ id: 's-red-work-boots', name: 'Red Work Boots', brand: 'Rockenberg', gearKind: 0, gearId: 6002, price: 13000, skills: [109, 13, 5], previewItem: 'splatoon-2-shoes-0-6002-9-0' },
+	{ id: 's-le-lotops', name: 'LE Lo-Tops', brand: 'Zekko', gearKind: 0, gearId: 1002, price: 9800, skills: [110, 4, 109], previewItem: 'splatoon-2-shoes-0-1002-1-0' }
 ];
 
 // Builds 6 deterministic 2-hour rotating Annie's Gear Shop drops for the given UTC timestamp.
@@ -177,7 +187,8 @@ export function buildAnnieShop(nowMs = Date.now()): S2AnnieOffer[] {
 			gear_id: item.gearId,
 			main_skill: skill,
 			price: item.price,
-			ends_at: endsAt
+			ends_at: endsAt,
+			preview_url: `${REWARDS_PREVIEW_BASE}/${item.previewItem}/preview`
 		});
 	}
 	return out;

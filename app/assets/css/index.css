@@ -285,6 +285,11 @@ select.pillselect { display: none; width: 100%; min-height: 46px; margin: 0; pad
 .s2-gear-card h3 { margin: 0; }
 .s2-gear-card .btn { margin-top: auto; width: 100%; cursor: pointer; }
 .s2-gear-card .btn:disabled { opacity: .55; cursor: not-allowed; }
+.s2-gear-img { display: block; width: 96px; height: 96px; margin: 4px auto; object-fit: contain; }
+.s2-shop-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 18px; }
+.s2-shop-controls .s2-filters { margin: 0; }
+.s2-search { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper-2); color: inherit; font: inherit; min-width: min(100%, 16rem); }
+.s2-load-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
 .s2-gear-meta { display: flex; flex-wrap: wrap; gap: 6px; }
 .s2-msg { padding: 12px 16px; margin-bottom: 18px; font-weight: 600; }
 .s2-msg.ok { border-left: 4px solid var(--ok); color: var(--ok); }

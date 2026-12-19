@@ -127,6 +127,7 @@ export type S2AnnieOffer = {
 	main_skill: number;
 	price: number;
 	ends_at: string;
+	preview_url?: string;
 };
 
 export type S2RewardsGearItem = {
@@ -139,6 +140,7 @@ export type S2RewardsGearItem = {
 	gear_kind: number;
 	gear_id: number;
 	main_skill: number;
+	preview_url?: string;
 };
 
 export type S2ShopResponse = {
