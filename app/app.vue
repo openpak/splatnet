@@ -2,11 +2,11 @@
 useHead({
 	htmlAttrs: { lang: 'en' },
 	link: [
-		{ rel: 'icon', href: '/favicon.ico?v=relay', sizes: '32x32' },
-		{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=relay' },
-		{ rel: 'apple-touch-icon', href: '/apple-touch-icon.png?v=relay' },
-		{ rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon-192.png?v=relay' },
-		{ rel: 'icon', type: 'image/png', sizes: '512x512', href: '/icon-512.png?v=relay' }
+		{ rel: 'icon', href: '/favicon.ico?v=icons2', sizes: '32x32' },
+		{ rel: 'icon', type: 'image/webp', href: '/opensplat.webp?v=icons2' },
+		{ rel: 'apple-touch-icon', href: '/apple-touch-icon.png?v=icons2' },
+		{ rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon-192.png?v=icons2' },
+		{ rel: 'icon', type: 'image/png', sizes: '512x512', href: '/icon-512.png?v=icons2' }
 	],
 	meta: [
 		{ name: 'color-scheme', content: 'light dark' },
@@ -32,7 +32,7 @@ const initial = computed(() => (session.value?.name || '?').trim().charAt(0).toU
         href="/"
         class="brand"
       ><img
-        src="/opensplat.svg?v=relay"
+        src="/opensplat.webp?v=icons2"
         alt=""
         width="32"
         height="32"
@@ -100,7 +100,7 @@ const initial = computed(() => (session.value?.name || '?').trim().charAt(0).toU
           href="/"
           class="brand"
         ><img
-          src="/opensplat.svg?v=relay"
+          src="/opensplat.webp?v=icons2"
           alt=""
           width="28"
           height="28"
