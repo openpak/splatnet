@@ -329,7 +329,10 @@ const formatNum = (n: number): string => n.toLocaleString(locale.value);
             >{{ $t('page.now') }}</span>
             {{ formatShortTime(slot.start) }} {{ $t('page.until') }} {{ formatShortTime(slot.end) }}
           </h2>
-          <div class="s2-grid">
+          <div
+            class="s2-grid"
+            :class="{ 's2-grid-even': visibleModes(slot).length === 4 }"
+          >
             <article
               v-for="m in visibleModes(slot)"
               :key="m.kind"
