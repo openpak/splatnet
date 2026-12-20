@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { s1StageImage } from '~~/shared/stageArt';
+
 const { id, gameMode, players, capacity, stages = [] } = defineProps<{
 	id: string;
 	gameMode: number;
@@ -34,7 +36,7 @@ function getMaps(): string[] {
       <img
         v-for="map in getMaps()"
         :key="map"
-        :src="`/images/stages/${map}.svg`"
+        :src="s1StageImage(map)"
         :alt="$t(`stages.${map}`)"
         loading="lazy"
       >

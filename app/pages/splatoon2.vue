@@ -9,6 +9,7 @@ import {
 	s2RuleKeyFromCode,
 	s2WeaponLabel
 } from '~~/shared/splatoon2';
+import { s2CoopStageImage, s2StageImage } from '~~/shared/stageArt';
 
 const { t, locale } = useI18n();
 
@@ -348,12 +349,21 @@ const festTeamName = (festId: number, idx: number): string => {
               <p class="s2-rule">
                 {{ modeName(phase.regular.rule) }}
               </p>
-              <ul class="s2-stage-list">
+              <ul class="s2-stage-cards">
                 <li
                   v-for="id in phase.regular.stages"
                   :key="id"
                 >
-                  {{ stageName(id) }}
+                  <figure class="s2-stage-card">
+                    <div class="stage-media">
+                      <img
+                        :src="s2StageImage(id)"
+                        :alt="stageName(id)"
+                        loading="lazy"
+                      >
+                    </div>
+                    <figcaption>{{ stageName(id) }}</figcaption>
+                  </figure>
                 </li>
               </ul>
             </article>
@@ -362,12 +372,21 @@ const festTeamName = (festId: number, idx: number): string => {
               <p class="s2-rule">
                 {{ modeName(phase.ranked.rule) }}
               </p>
-              <ul class="s2-stage-list">
+              <ul class="s2-stage-cards">
                 <li
                   v-for="id in phase.ranked.stages"
                   :key="id"
                 >
-                  {{ stageName(id) }}
+                  <figure class="s2-stage-card">
+                    <div class="stage-media">
+                      <img
+                        :src="s2StageImage(id)"
+                        :alt="stageName(id)"
+                        loading="lazy"
+                      >
+                    </div>
+                    <figcaption>{{ stageName(id) }}</figcaption>
+                  </figure>
                 </li>
               </ul>
             </article>
@@ -376,12 +395,21 @@ const festTeamName = (festId: number, idx: number): string => {
               <p class="s2-rule">
                 {{ modeName(phase.league.rule) }}
               </p>
-              <ul class="s2-stage-list">
+              <ul class="s2-stage-cards">
                 <li
                   v-for="id in phase.league.stages"
                   :key="id"
                 >
-                  {{ stageName(id) }}
+                  <figure class="s2-stage-card">
+                    <div class="stage-media">
+                      <img
+                        :src="s2StageImage(id)"
+                        :alt="stageName(id)"
+                        loading="lazy"
+                      >
+                    </div>
+                    <figcaption>{{ stageName(id) }}</figcaption>
+                  </figure>
                 </li>
               </ul>
             </article>
@@ -423,26 +451,35 @@ const festTeamName = (festId: number, idx: number): string => {
         <article
           v-for="shift in schedules.coop"
           :key="shift.start"
-          class="card s2-mode-card"
+          class="card s2-mode-card s2-has-hero"
         >
-          <h3>
-            {{ coopStageName(shift.stage_id) }}
-            <span
-              v-if="isS2WindowActive(shift.start, shift.end)"
-              class="badge ok"
-            >{{ $t('s2.open_now') }}</span>
-          </h3>
-          <p class="s2-rule">
-            {{ formatTime(shift.start) }} – {{ formatTime(shift.end) }}
-          </p>
-          <ul class="roster">
-            <li
-              v-for="(w, idx) in shift.weapons"
-              :key="`${shift.start}-${idx}`"
+          <div class="s2-stage-hero">
+            <img
+              :src="s2CoopStageImage(shift.stage_id)"
+              :alt="coopStageName(shift.stage_id)"
+              loading="lazy"
             >
-              {{ w < 0 ? $t('s2.random_weapon') : `${$t('live.weapon')} ${s2WeaponLabel(w)}` }}
-            </li>
-          </ul>
+          </div>
+          <div class="s2-hero-body">
+            <h3>
+              {{ coopStageName(shift.stage_id) }}
+              <span
+                v-if="isS2WindowActive(shift.start, shift.end)"
+                class="badge ok"
+              >{{ $t('s2.open_now') }}</span>
+            </h3>
+            <p class="s2-rule">
+              {{ formatTime(shift.start) }} – {{ formatTime(shift.end) }}
+            </p>
+            <ul class="roster">
+              <li
+                v-for="(w, idx) in shift.weapons"
+                :key="`${shift.start}-${idx}`"
+              >
+                {{ w < 0 ? $t('s2.random_weapon') : `${$t('live.weapon')} ${s2WeaponLabel(w)}` }}
+              </li>
+            </ul>
+          </div>
         </article>
       </div>
     </section>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { s1StageImage } from '~~/shared/stageArt';
+
 const { t } = useI18n();
 const { mapId, gameMode } = defineProps<{
 	mapId: number;
@@ -8,11 +10,13 @@ const { mapId, gameMode } = defineProps<{
 
 <template>
   <figure class="stage sel">
-    <img
-      :src="`/images/stages/${mapId}.svg`"
-      :alt="t(`stages.${mapId}`)"
-      loading="lazy"
-    >
+    <div class="stage-media">
+      <img
+        :src="s1StageImage(mapId)"
+        :alt="t(`stages.${mapId}`)"
+        loading="lazy"
+      >
+    </div>
     <figcaption>
       <strong>{{ t(`stages.${mapId}`) }}</strong>
       <span v-if="gameMode">{{ t(`modes.${gameMode}`) }}</span>

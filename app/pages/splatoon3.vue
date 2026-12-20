@@ -8,6 +8,7 @@ import {
 	s3RuleKeyFromName,
 	s3WeaponLabel
 } from '~~/shared/splatoon3';
+import { s3CoopStageImage, s3StageImage } from '~~/shared/stageArt';
 import type {
 	S3CoopShift,
 	S3FestsResponse,
@@ -338,12 +339,21 @@ const formatNum = (n: number): string => n.toLocaleString(locale.value);
               <p class="s2-rule">
                 {{ modeName(m.rule_name) }}
               </p>
-              <ul class="s2-stage-list">
+              <ul class="s2-stage-cards">
                 <li
                   v-for="id in m.stages"
                   :key="id"
                 >
-                  {{ stageName(id) }}
+                  <figure class="s2-stage-card">
+                    <div class="stage-media">
+                      <img
+                        :src="s3StageImage(id)"
+                        :alt="stageName(id)"
+                        loading="lazy"
+                      >
+                    </div>
+                    <figcaption>{{ stageName(id) }}</figcaption>
+                  </figure>
                 </li>
               </ul>
             </article>
@@ -385,38 +395,47 @@ const formatNum = (n: number): string => n.toLocaleString(locale.value);
         <article
           v-for="shift in schedule.coop"
           :key="`${shift.kind}-${shift.shift_id}-${shift.start}`"
-          class="card s2-shift-card"
+          class="card s2-shift-card s2-has-hero"
         >
-          <div class="s2-shift-head">
-            <div>
-              <h2>{{ shift.title || coopStageName(shift.stage) }}</h2>
-              <p class="s2-meta">
-                {{ coopKindLabel(shift.kind) }} · {{ coopStageName(shift.stage) }} · {{ bossName(shift.boss) }}
-              </p>
-              <p class="s2-meta">
-                {{ formatTime(shift.start) }} {{ $t('page.until') }} {{ formatTime(shift.end) }}
-              </p>
-            </div>
-            <span
-              v-if="isS3WindowActive(shift.start, shift.end)"
-              class="badge ok"
-            >{{ $t('s2.open_now') }}</span>
-          </div>
-          <ul class="s2-weapon-list">
-            <li
-              v-for="(w, idx) in shift.main_weapons"
-              :key="`${shift.shift_id}-${idx}`"
-              class="s2-weapon-pill"
+          <div class="s2-stage-hero">
+            <img
+              :src="s3CoopStageImage(shift.stage)"
+              :alt="coopStageName(shift.stage)"
+              loading="lazy"
             >
-              {{ w < 0 ? $t('s2.random_weapon') : s3WeaponLabel(w) }}
-            </li>
-          </ul>
-          <p
-            v-if="shift.gold_border || shift.silver_border || shift.bronze_border"
-            class="s2-meta"
-          >
-            {{ $t('s3.borders', { gold: shift.gold_border ?? 0, silver: shift.silver_border ?? 0, bronze: shift.bronze_border ?? 0 }) }}
-          </p>
+          </div>
+          <div class="s2-hero-body">
+            <div class="s2-shift-head">
+              <div>
+                <h2>{{ shift.title || coopStageName(shift.stage) }}</h2>
+                <p class="s2-meta">
+                  {{ coopKindLabel(shift.kind) }} · {{ coopStageName(shift.stage) }} · {{ bossName(shift.boss) }}
+                </p>
+                <p class="s2-meta">
+                  {{ formatTime(shift.start) }} {{ $t('page.until') }} {{ formatTime(shift.end) }}
+                </p>
+              </div>
+              <span
+                v-if="isS3WindowActive(shift.start, shift.end)"
+                class="badge ok"
+              >{{ $t('s2.open_now') }}</span>
+            </div>
+            <ul class="s2-weapon-list">
+              <li
+                v-for="(w, idx) in shift.main_weapons"
+                :key="`${shift.shift_id}-${idx}`"
+                class="s2-weapon-pill"
+              >
+                {{ w < 0 ? $t('s2.random_weapon') : s3WeaponLabel(w) }}
+              </li>
+            </ul>
+            <p
+              v-if="shift.gold_border || shift.silver_border || shift.bronze_border"
+              class="s2-meta"
+            >
+              {{ $t('s3.borders', { gold: shift.gold_border ?? 0, silver: shift.silver_border ?? 0, bronze: shift.bronze_border ?? 0 }) }}
+            </p>
+          </div>
         </article>
       </div>
     </section>
@@ -468,6 +487,26 @@ const formatNum = (n: number): string => n.toLocaleString(locale.value);
               class="badge ok"
             >{{ $t('s2.open_now') }}</span>
           </div>
+          <ul
+            v-if="ch.stages.length"
+            class="s2-stage-cards s2-stage-strip"
+          >
+            <li
+              v-for="id in ch.stages"
+              :key="id"
+            >
+              <figure class="s2-stage-card">
+                <div class="stage-media">
+                  <img
+                    :src="s3StageImage(id)"
+                    :alt="stageName(id)"
+                    loading="lazy"
+                  >
+                </div>
+                <figcaption>{{ stageName(id) }}</figcaption>
+              </figure>
+            </li>
+          </ul>
           <ul class="s2-stage-list">
             <li
               v-for="sl in ch.slots"
