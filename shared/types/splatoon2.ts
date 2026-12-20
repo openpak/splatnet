@@ -109,11 +109,14 @@ export type S2AnemoOrder = {
 	price: number;
 	source?: string;
 	label?: string;
+	item_id?: string;
+	game_ref?: string;
 	ordered_at?: string;
 };
 
 export type S2AnemoStatus = {
 	pending: S2AnemoOrder | null;
+	queue?: S2AnemoOrder[];
 	completed_count: number;
 	last_picked_up_at?: string;
 };

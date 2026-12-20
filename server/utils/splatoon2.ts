@@ -160,14 +160,24 @@ export async function putS2Anemo(pid: string, order: S2AnemoOrder): Promise<S2An
 	}
 }
 
-export async function deleteS2Anemo(pid: string): Promise<S2AnemoStatus | null> {
+export async function deleteS2Anemo(
+	pid: string,
+	opts?: { index?: number; scope?: 'queue' | 'all' }
+): Promise<S2AnemoStatus | null> {
 	const base = s2NexBase();
 	const key = s2InternalKey();
 	if (!base || !key || !/^[1-9][0-9]*$/.test(pid)) {
 		return null;
 	}
+	const q = new URLSearchParams();
+	if (typeof opts?.index === 'number' && Number.isInteger(opts.index) && opts.index >= 0) {
+		q.set('index', String(opts.index));
+	} else if (opts?.scope === 'queue' || opts?.scope === 'all') {
+		q.set('scope', opts.scope);
+	}
+	const suffix = q.size ? `?${q.toString()}` : '';
 	try {
-		const res = await fetch(`${base}/internal/v1/s2/anemo/${pid}`, {
+		const res = await fetch(`${base}/internal/v1/s2/anemo/${pid}${suffix}`, {
 			method: 'DELETE',
 			headers: { 'X-Internal-Key': key },
 			signal: AbortSignal.timeout(5000)

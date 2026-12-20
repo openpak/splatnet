@@ -5,6 +5,7 @@ OpenPak work starts at the port/fork commit.
 
 ## Unreleased
 
+- **Splatoon 2 automatic Rewards delivery queue (`openpak/prds#654`):** display the player's waiting Murch delivery queue on `/splatoon2?tab=shop`, support removing individual queued items (`DELETE /api/s2/shop/order?index=N`) or clearing the queue (`?scope=queue`), pass `item_id` and `game_ref` on Rewards orders for deduplicated automatic delivery, and update `en_US`/`es_ES`/`ja_JP` shop copy.
 - **Splatoon 3 automatic Rewards delivery queue (`openpak/prds#653`):** display the player's waiting Murch/Spyke delivery queue on `/splatoon3?tab=shop`, support removing individual queued items (`DELETE /api/s3/shop/order?index=N`) or clearing the queue (`?scope=queue`), pass `item_id` and `game_ref` on Rewards gear orders for deduplicated auto-delivery, and update `en_US`/`es_ES`/`ja_JP` shop copy.
 
 ## v0.8.3 — 2026-12-19

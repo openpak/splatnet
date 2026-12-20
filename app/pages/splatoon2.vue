@@ -49,9 +49,11 @@ async function placeOrder(payload: { source: 'annie'; offer_id: string } | { sou
 	shopBusy.value = true;
 	shopMessage.value = '';
 	shopError.value = '';
+	const hadActive = Boolean(shopData.value?.anemo?.pending);
 	try {
-		await $fetch('/api/s2/shop/order', { method: 'POST', body: payload });
-		shopMessage.value = t('s2.shop.ordered_ok');
+		const res = await $fetch<{ ok: boolean; anemo?: S2AnemoStatus }>('/api/s2/shop/order', { method: 'POST', body: payload });
+		const queued = hadActive && Boolean(res?.anemo?.queue?.length);
+		shopMessage.value = queued ? t('s2.shop.queued_ok') : t('s2.shop.ordered_ok');
 		await refreshShop();
 	} catch (e: unknown) {
 		const err = e as { data?: { statusMessage?: string }; statusMessage?: string };
@@ -75,6 +77,49 @@ async function cancelOrder() {
 		shopBusy.value = false;
 	}
 }
+
+async function removeQueuedOrder(index: number) {
+	shopBusy.value = true;
+	shopMessage.value = '';
+	shopError.value = '';
+	try {
+		await $fetch(`/api/s2/shop/order?index=${index}`, { method: 'DELETE' });
+		shopMessage.value = t('s2.shop.queue_removed_ok');
+		await refreshShop();
+	} catch {
+		shopError.value = t('s2.shop.order_err');
+	} finally {
+		shopBusy.value = false;
+	}
+}
+
+async function clearQueuedOrders() {
+	shopBusy.value = true;
+	shopMessage.value = '';
+	shopError.value = '';
+	try {
+		await $fetch('/api/s2/shop/order?scope=queue', { method: 'DELETE' });
+		shopMessage.value = t('s2.shop.queue_cleared_ok');
+		await refreshShop();
+	} catch {
+		shopError.value = t('s2.shop.order_err');
+	} finally {
+		shopBusy.value = false;
+	}
+}
+
+const orderDisplayLabel = (ord: S2AnemoOrder): string => {
+	if (ord.label) {
+		return ord.label;
+	}
+	if (ord.item_id) {
+		const match = shopData.value?.rewardsItems.find(it => it.item === ord.item_id);
+		if (match?.name) {
+			return match.name;
+		}
+	}
+	return `#${ord.gear_id}`;
+};
 
 const skillName = (id: number): string => {
 	const s2Key = `s2.skills.${id}`;
@@ -735,7 +780,7 @@ const festTeamName = (festId: number, idx: number): string => {
         >
           <div>
             <span class="badge ok">{{ $t('s2.shop.pending_badge') }}</span>
-            <h3>{{ shopData.anemo.pending.label || `#${shopData.anemo.pending.gear_id}` }}</h3>
+            <h3>{{ orderDisplayLabel(shopData.anemo.pending) }}</h3>
             <p>
               {{ gearKindLabel(shopData.anemo.pending.gear_kind) }} · {{ skillName(shopData.anemo.pending.main_skill) }} ·
               {{ shopData.anemo.pending.price === 0 ? $t('s2.shop.free_murch') : $t('s2.shop.cash_price', { price: formatNum(shopData.anemo.pending.price) }) }}
@@ -752,6 +797,50 @@ const festTeamName = (festId: number, idx: number): string => {
             {{ $t('s2.shop.cancel') }}
           </button>
         </article>
+
+        <section
+          v-if="shopData.anemo?.queue?.length"
+          class="card s3-queue"
+        >
+          <div class="s3-queue-head">
+            <div>
+              <h3>{{ $t('s2.shop.queue_title', { count: formatNum(shopData.anemo.queue.length) }) }}</h3>
+              <p class="empty">
+                {{ $t('s2.shop.queue_hint') }}
+              </p>
+            </div>
+            <button
+              v-if="shopData.anemo.queue.length > 1"
+              class="btn"
+              :disabled="shopBusy"
+              @click="clearQueuedOrders"
+            >
+              {{ $t('s2.shop.clear_queue') }}
+            </button>
+          </div>
+          <ol class="s3-queue-list">
+            <li
+              v-for="(queued, idx) in shopData.anemo.queue"
+              :key="`${queued.item_id || queued.gear_id}-${idx}`"
+              class="s3-queue-row"
+            >
+              <div>
+                <strong>#{{ idx + 1 }} · {{ orderDisplayLabel(queued) }}</strong>
+                <p class="empty">
+                  {{ gearKindLabel(queued.gear_kind) }} · {{ skillName(queued.main_skill) }} ·
+                  {{ queued.price === 0 ? $t('s2.shop.free_murch') : $t('s2.shop.cash_price', { price: formatNum(queued.price) }) }}
+                </p>
+              </div>
+              <button
+                class="btn"
+                :disabled="shopBusy"
+                @click="removeQueuedOrder(idx)"
+              >
+                {{ $t('s2.shop.remove_queue') }}
+              </button>
+            </li>
+          </ol>
+        </section>
 
         <section
           v-if="shopData.rewardsItems.length"
