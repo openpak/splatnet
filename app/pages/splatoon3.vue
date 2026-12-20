@@ -77,9 +77,11 @@ async function placeOrder(payload: { source: 'gesotown'; offer_id: string } | { 
 	shopBusy.value = true;
 	shopMessage.value = '';
 	shopError.value = '';
+	const hadActive = Boolean(shopData.value?.gesotown?.order);
 	try {
-		await $fetch('/api/s3/shop/order', { method: 'POST', body: payload });
-		shopMessage.value = t('s3.shop.ordered_ok');
+		const res = await $fetch<{ ok: boolean; gesotown?: S3GesoTownStatus }>('/api/s3/shop/order', { method: 'POST', body: payload });
+		const queued = hadActive && Boolean(res?.gesotown?.queue?.length);
+		shopMessage.value = queued ? t('s3.shop.queued_ok') : t('s3.shop.ordered_ok');
 		await refreshShop();
 	} catch (e: unknown) {
 		const err = e as { data?: { statusMessage?: string }; statusMessage?: string };
@@ -103,6 +105,49 @@ async function cancelOrder() {
 		shopBusy.value = false;
 	}
 }
+
+async function removeQueuedOrder(index: number) {
+	shopBusy.value = true;
+	shopMessage.value = '';
+	shopError.value = '';
+	try {
+		await $fetch(`/api/s3/shop/order?index=${index}`, { method: 'DELETE' });
+		shopMessage.value = t('s3.shop.queue_removed_ok');
+		await refreshShop();
+	} catch {
+		shopError.value = t('s3.shop.order_err');
+	} finally {
+		shopBusy.value = false;
+	}
+}
+
+async function clearQueuedOrders() {
+	shopBusy.value = true;
+	shopMessage.value = '';
+	shopError.value = '';
+	try {
+		await $fetch('/api/s3/shop/order?scope=queue', { method: 'DELETE' });
+		shopMessage.value = t('s3.shop.queue_cleared_ok');
+		await refreshShop();
+	} catch {
+		shopError.value = t('s3.shop.order_err');
+	} finally {
+		shopBusy.value = false;
+	}
+}
+
+const orderDisplayLabel = (ord: S3GesoTownOrder): string => {
+	if (ord.label) {
+		return ord.label;
+	}
+	if (ord.item_id) {
+		const match = shopData.value?.rewardsItems.find(it => it.item === ord.item_id);
+		if (match?.name) {
+			return match.name;
+		}
+	}
+	return `#${ord.gear_id}`;
+};
 
 const skillName = (id: number): string => {
 	const s3Key = `s3.skills.${id}`;
@@ -637,7 +682,7 @@ const formatNum = (n: number): string => n.toLocaleString(locale.value);
         >
           <div>
             <span class="badge ok">{{ $t('s2.shop.pending_badge') }}</span>
-            <h3>{{ shopData.gesotown.order.label || `#${shopData.gesotown.order.gear_id}` }}</h3>
+            <h3>{{ orderDisplayLabel(shopData.gesotown.order) }}</h3>
             <p>
               {{ gearKindLabel(shopData.gesotown.order.gear_kind) }} · {{ skillName(shopData.gesotown.order.main_skill) }} ·
               {{ shopData.gesotown.order.price <= 1 ? $t('s3.shop.rewards_pickup_price') : $t('s2.shop.cash_price', { price: formatNum(shopData.gesotown.order.price) }) }}
@@ -654,6 +699,50 @@ const formatNum = (n: number): string => n.toLocaleString(locale.value);
             {{ $t('s2.shop.cancel') }}
           </button>
         </article>
+
+        <section
+          v-if="shopData.gesotown?.queue?.length"
+          class="card s3-queue"
+        >
+          <div class="s3-queue-head">
+            <div>
+              <h3>{{ $t('s3.shop.queue_title', { count: formatNum(shopData.gesotown.queue.length) }) }}</h3>
+              <p class="empty">
+                {{ $t('s3.shop.queue_hint') }}
+              </p>
+            </div>
+            <button
+              v-if="shopData.gesotown.queue.length > 1"
+              class="btn"
+              :disabled="shopBusy"
+              @click="clearQueuedOrders"
+            >
+              {{ $t('s3.shop.clear_queue') }}
+            </button>
+          </div>
+          <ol class="s3-queue-list">
+            <li
+              v-for="(queued, idx) in shopData.gesotown.queue"
+              :key="`${queued.item_id || queued.gear_id}-${idx}`"
+              class="s3-queue-row"
+            >
+              <div>
+                <strong>#{{ idx + 1 }} · {{ orderDisplayLabel(queued) }}</strong>
+                <p class="empty">
+                  {{ gearKindLabel(queued.gear_kind) }} · {{ skillName(queued.main_skill) }} ·
+                  {{ queued.price <= 1 ? $t('s3.shop.rewards_pickup_price') : $t('s2.shop.cash_price', { price: formatNum(queued.price) }) }}
+                </p>
+              </div>
+              <button
+                class="btn"
+                :disabled="shopBusy"
+                @click="removeQueuedOrder(idx)"
+              >
+                {{ $t('s3.shop.remove_queue') }}
+              </button>
+            </li>
+          </ol>
+        </section>
 
         <section
           v-if="shopData.rewardsItems.length"

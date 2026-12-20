@@ -3,6 +3,10 @@
 Note: the early history below is the upstream project (Pretendo Splatoon-Website);
 OpenPak work starts at the port/fork commit.
 
+## Unreleased
+
+- **Splatoon 3 automatic Rewards delivery queue (`openpak/prds#653`):** display the player's waiting Murch/Spyke delivery queue on `/splatoon3?tab=shop`, support removing individual queued items (`DELETE /api/s3/shop/order?index=N`) or clearing the queue (`?scope=queue`), pass `item_id` and `game_ref` on Rewards gear orders for deduplicated auto-delivery, and update `en_US`/`es_ES`/`ja_JP` shop copy.
+
 ## v0.8.3 — 2026-12-19
 
 - **Splatoon 3 & Splatoon 2 Gear Shop preview images & catalog filters (`openpak/prds#616`, `openpak/prds#613`):** render Rewards gear PNG preview images on all Splatoon 3 GesoTown and OpenPak Rewards cards (matching all 879 active v11.3.0 items) alongside slot filter tabs, search input, and incremental pagination, plus Splatoon 2 preview art and RomFS-verified Annie drops.

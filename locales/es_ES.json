@@ -718,7 +718,7 @@
 		"shop": {
 			"title": "Tentatienda y OpenPak Rewards",
 			"lede": "Pide equipamiento rotativo con potenciadores alternativos o canjea equipamiento con puntos de OpenPak Rewards y recógelo con Enrizo o Eri.",
-			"rewards_hint": "Canjea una vez con puntos de OpenPak Rewards y reenvíalo a Enrizo o Eri cuando quieras por 1 moneda del juego.",
+			"rewards_hint": "Canjea en la tienda de Rewards o aquí: los artículos entran automáticamente en cola para Enrizo o Eri y puedes reenviarlos cuando quieras por 1 moneda del juego.",
 			"rewards_pickup_price": "1 moneda en Enrizo / Eri (Rewards)",
 			"drops_title": "Ofertas de Tentatienda",
 			"drops_hint": "Seis prendas con potenciadores alternativos que rotan cada dos horas. Paga en el juego con Enrizo o Eri.",
@@ -726,7 +726,14 @@
 			"send_murch": "Enviar a Enrizo / Eri",
 			"order_murch": "Pedir con Enrizo / Eri",
 			"ordered_ok": "¡Pedido enviado a Enrizo / Eri! Abre Splatoon 3 para recogerlo.",
+			"queued_ok": "¡Añadido a tu cola de entrega de Enrizo / Eri! Estará listo en cuanto recojas tu pedido actual.",
 			"cancelled_ok": "Pedido pendiente de Tentatienda cancelado.",
+			"queue_title": "Cola de entrega ({count})",
+			"queue_hint": "Cuando recojas tu pedido actual con Enrizo o Eri, el siguiente artículo de esta cola quedará listo de inmediato.",
+			"remove_queue": "Quitar",
+			"clear_queue": "Vaciar cola",
+			"queue_removed_ok": "Artículo quitado de tu cola de entrega.",
+			"queue_cleared_ok": "Cola de entrega vaciada.",
 			"order_err": "No se pudo actualizar tu pedido de Tentatienda."
 		},
 		"skills": {

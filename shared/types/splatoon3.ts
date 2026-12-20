@@ -111,6 +111,8 @@ export type S3GesoTownOrder = {
 	price: number;
 	source?: string;
 	label?: string;
+	item_id?: string;
+	game_ref?: string;
 	ordered_at?: number;
 };
 
@@ -118,6 +120,7 @@ export type S3GesoTownStatus = {
 	pid: number;
 	uid: string;
 	order: S3GesoTownOrder | null;
+	queue?: S3GesoTownOrder[];
 };
 
 export type S3GesoTownOffer = {

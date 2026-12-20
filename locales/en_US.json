@@ -718,7 +718,7 @@
 		"shop": {
 			"title": "GesoTown & OpenPak Rewards",
 			"lede": "Order rotating alternate-ability gear or redeem exclusive gear with OpenPak Rewards points, then pick it up from Murch in Splatsville or Spyke in Inkopolis.",
-			"rewards_hint": "Redeem once with OpenPak Rewards points — re-send to Murch or Spyke any time for 1 in-game cash.",
+			"rewards_hint": "Redeem in the Rewards Shop or here — items queue automatically for Murch or Spyke and can be re-sent any time for 1 in-game cash.",
 			"rewards_pickup_price": "1 cash at Murch / Spyke (Rewards)",
 			"drops_title": "GesoTown Daily Drops",
 			"drops_hint": "Six alternate-ability gear pieces rotating every two hours. Pay in-game cash at Murch or Spyke.",
@@ -726,7 +726,14 @@
 			"send_murch": "Send to Murch / Spyke",
 			"order_murch": "Order for Murch / Spyke",
 			"ordered_ok": "Order sent to Murch / Spyke! Open Splatoon 3 to pick it up.",
+			"queued_ok": "Added to your Murch / Spyke delivery queue! It will be ready as soon as you pick up your current order.",
 			"cancelled_ok": "Pending GesoTown order cancelled.",
+			"queue_title": "Delivery Queue ({count})",
+			"queue_hint": "After you pick up your current order at Murch or Spyke, the next item in this queue becomes ready right away.",
+			"remove_queue": "Remove",
+			"clear_queue": "Clear queue",
+			"queue_removed_ok": "Removed item from your delivery queue.",
+			"queue_cleared_ok": "Cleared your waiting delivery queue.",
 			"order_err": "Could not update your GesoTown gear order."
 		},
 		"skills": {

@@ -69,7 +69,9 @@ export default defineEventHandler(async (event) => {
 			main_skill: parsed.mainSkill,
 			price: parsed.price,
 			source: 'rewards',
-			label: item.name
+			label: item.name,
+			item_id: item.item,
+			game_ref: item.game_ref
 		});
 		if (!gesotown) {
 			throw createError({ statusCode: 502, statusMessage: 'Redeemed in Rewards, but could not reach the Splatoon 3 server. Click Send to Murch / Spyke again shortly.' });
