@@ -717,6 +717,13 @@ const formatNum = (n: number): string => n.toLocaleString(locale.value);
         >
           {{ shopError }}
         </p>
+        <p
+          v-else-if="shopData.signedIn && shopData.switchLinked && !shopData.nplnAvailable"
+          class="card s2-msg err"
+          role="alert"
+        >
+          {{ $t('s3.shop.unavailable_notice') }}
+        </p>
 
         <article
           v-if="shopData.gesotown?.order"
@@ -875,7 +882,7 @@ const formatNum = (n: number): string => n.toLocaleString(locale.value);
                   :disabled="shopBusy || !shopData.signedIn || !shopData.switchLinked || !shopData.nplnAvailable"
                   @click="placeOrder({ source: 'rewards', game_ref: item.game_ref })"
                 >
-                  {{ item.owned ? $t('s3.shop.send_murch') : $t('s2.shop.redeem_order') }}
+                  {{ item.owned ? $t('s3.shop.send_murch') : $t('s3.shop.redeem_order') }}
                 </button>
               </article>
             </div>

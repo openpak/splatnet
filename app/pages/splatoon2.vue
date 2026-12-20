@@ -810,6 +810,13 @@ const festTeamName = (festId: number, idx: number): string => {
         >
           {{ shopError }}
         </p>
+        <p
+          v-else-if="shopData.signedIn && shopData.switchLinked && !shopData.nexAvailable"
+          class="card s2-msg err"
+          role="alert"
+        >
+          {{ $t('s2.shop.unavailable_notice') }}
+        </p>
 
         <article
           v-if="shopData.anemo?.pending"
@@ -891,28 +898,28 @@ const festTeamName = (festId: number, idx: number): string => {
             <div class="s2-filters">
               <button
                 class="tab"
-                :class="{ on: shopSlotFilter === 'all' }"
+                :class="{ active: shopSlotFilter === 'all' }"
                 @click="shopSlotFilter = 'all'"
               >
                 {{ $t('s2.filter_all') }} ({{ formatNum(shopData.rewardsItems.length) }})
               </button>
               <button
                 class="tab"
-                :class="{ on: shopSlotFilter === 'head' }"
+                :class="{ active: shopSlotFilter === 'head' }"
                 @click="shopSlotFilter = 'head'"
               >
                 {{ $t('live.head') }}
               </button>
               <button
                 class="tab"
-                :class="{ on: shopSlotFilter === 'clothes' }"
+                :class="{ active: shopSlotFilter === 'clothes' }"
                 @click="shopSlotFilter = 'clothes'"
               >
                 {{ $t('live.clothes') }}
               </button>
               <button
                 class="tab"
-                :class="{ on: shopSlotFilter === 'shoes' }"
+                :class="{ active: shopSlotFilter === 'shoes' }"
                 @click="shopSlotFilter = 'shoes'"
               >
                 {{ $t('live.shoes') }}
@@ -965,7 +972,7 @@ const festTeamName = (festId: number, idx: number): string => {
                 </p>
                 <button
                   class="btn primary"
-                  :disabled="shopBusy || !shopData.signedIn || !shopData.switchLinked"
+                  :disabled="shopBusy || !shopData.signedIn || !shopData.switchLinked || !shopData.nexAvailable"
                   @click="placeOrder({ source: 'rewards', game_ref: item.game_ref })"
                 >
                   {{ item.owned ? $t('s2.shop.send_murch') : $t('s2.shop.redeem_order') }}

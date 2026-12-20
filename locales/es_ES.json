@@ -565,6 +565,7 @@
 	"s2": {
 		"title": "Splatoon 2",
 		"lede": "Rotaciones de escenarios, turnos de Salmon Run, clasificaciones de Combate en liga, poder X y resultados de festivales para Splatoon 2 en OpenPak.",
+		"filter_all": "Todo",
 		"tabs": {
 			"rotations": "Rotaciones",
 			"salmon": "Salmon Run",
@@ -590,6 +591,7 @@
 			"queue_removed_ok": "Artículo quitado de tu cola de entrega.",
 			"queue_cleared_ok": "Cola de entrega vaciada.",
 			"order_err": "No se pudo actualizar tu pedido. Inténtalo de nuevo en un momento.",
+			"unavailable_notice": "Los pedidos de equipo no están disponibles temporalmente mientras no se puede conectar con el servidor de Splatoon 2. Inténtalo de nuevo en un momento.",
 			"pending_badge": "Listo con Enrizo",
 			"free_murch": "0 dinero con Enrizo (Rewards)",
 			"cash_price": "{price} dinero",
@@ -731,6 +733,7 @@
 			"drops_hint": "Seis prendas con potenciadores alternativos que rotan cada dos horas. Paga en el juego con Enrizo o Eri.",
 			"pickup_hint": "Habla con Enrizo en Tintelia o Eri en Cromópolis y elige «Pedido de SplatNet» para recogerlo.",
 			"send_murch": "Enviar a Enrizo / Eri",
+			"redeem_order": "Canjear y enviar a Enrizo / Eri",
 			"order_murch": "Pedir con Enrizo / Eri",
 			"ordered_ok": "¡Pedido enviado a Enrizo / Eri! Abre Splatoon 3 para recogerlo.",
 			"queued_ok": "¡Añadido a tu cola de entrega de Enrizo / Eri! Estará listo en cuanto recojas tu pedido actual.",
@@ -741,7 +744,8 @@
 			"clear_queue": "Vaciar cola",
 			"queue_removed_ok": "Artículo quitado de tu cola de entrega.",
 			"queue_cleared_ok": "Cola de entrega vaciada.",
-			"order_err": "No se pudo actualizar tu pedido de Tentatienda."
+			"order_err": "No se pudo actualizar tu pedido de Tentatienda.",
+			"unavailable_notice": "Los pedidos de equipo no están disponibles temporalmente mientras no se puede conectar con el servidor de Splatoon 3. Inténtalo de nuevo en un momento."
 		},
 		"skills": {
 			"0": "Ahorro (principal)",

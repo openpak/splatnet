@@ -565,6 +565,7 @@
 	"s2": {
 		"title": "Splatoon 2",
 		"lede": "Live stage rotations, Salmon Run shifts, League Battle rankings, X Power leaderboards and Splatfest results for Splatoon 2 on OpenPak.",
+		"filter_all": "All",
 		"tabs": {
 			"rotations": "Rotations",
 			"salmon": "Salmon Run",
@@ -590,6 +591,7 @@
 			"queue_removed_ok": "Removed item from your delivery queue.",
 			"queue_cleared_ok": "Cleared your waiting delivery queue.",
 			"order_err": "Could not update your gear order. Try again in a moment.",
+			"unavailable_notice": "Gear ordering is temporarily unavailable while the Splatoon 2 server is unreachable. Please try again in a moment.",
 			"pending_badge": "Ready at Murch",
 			"free_murch": "0 cash at Murch (Rewards)",
 			"cash_price": "{price} cash",
@@ -731,6 +733,7 @@
 			"drops_hint": "Six alternate-ability gear pieces rotating every two hours. Pay in-game cash at Murch or Spyke.",
 			"pickup_hint": "Talk to Murch in Splatsville or Spyke in Inkopolis and choose \"SplatNet Gear Order\" to pick up this item.",
 			"send_murch": "Send to Murch / Spyke",
+			"redeem_order": "Redeem & Send to Murch / Spyke",
 			"order_murch": "Order for Murch / Spyke",
 			"ordered_ok": "Order sent to Murch / Spyke! Open Splatoon 3 to pick it up.",
 			"queued_ok": "Added to your Murch / Spyke delivery queue! It will be ready as soon as you pick up your current order.",
@@ -741,7 +744,8 @@
 			"clear_queue": "Clear queue",
 			"queue_removed_ok": "Removed item from your delivery queue.",
 			"queue_cleared_ok": "Cleared your waiting delivery queue.",
-			"order_err": "Could not update your GesoTown gear order."
+			"order_err": "Could not update your GesoTown gear order.",
+			"unavailable_notice": "Gear ordering is temporarily unavailable while the Splatoon 3 server is unreachable. Please try again in a moment."
 		},
 		"skills": {
 			"0": "Ink Saver (Main)",

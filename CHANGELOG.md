@@ -5,6 +5,7 @@ OpenPak work starts at the port/fork commit.
 
 ## Unreleased
 
+- **Gear Shop i18n & server-status polish (`openpak/prds#669`):** added the missing `s2.filter_all` translation across `en_US`/`es_ES`/`ja_JP` (plus a static Vue template key check in `tests/locales.test.ts`), added `s3.shop.redeem_order` for Splatoon 3 unowned Rewards gear buttons, fixed the active class on Splatoon 2 slot filter tabs, and added a clear notice when the Splatoon 2 or Splatoon 3 game server is unreachable.
 - **Splatoon 2 automatic Rewards delivery queue (`openpak/prds#654`):** display the player's waiting Murch delivery queue on `/splatoon2?tab=shop`, support removing individual queued items (`DELETE /api/s2/shop/order?index=N`) or clearing the queue (`?scope=queue`), pass `item_id` and `game_ref` on Rewards orders for deduplicated automatic delivery, and update `en_US`/`es_ES`/`ja_JP` shop copy.
 - **Splatoon 3 automatic Rewards delivery queue (`openpak/prds#653`):** display the player's waiting Murch/Spyke delivery queue on `/splatoon3?tab=shop`, support removing individual queued items (`DELETE /api/s3/shop/order?index=N`) or clearing the queue (`?scope=queue`), pass `item_id` and `game_ref` on Rewards gear orders for deduplicated auto-delivery, and update `en_US`/`es_ES`/`ja_JP` shop copy.
 

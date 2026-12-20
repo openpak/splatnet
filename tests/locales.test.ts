@@ -1,6 +1,8 @@
 // Run with `npm test`. Every locale must have exactly en_US's keys and no "(xx_XX)" placeholder values.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
 type Tree = { [key: string]: string | Tree };
@@ -15,6 +17,19 @@ function flatten(tree: Tree, prefix = ''): Record<string, string> {
 		}
 	}
 	return out;
+}
+
+function collectVueFiles(dir: string): string[] {
+	const files: string[] = [];
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		const full = join(dir, entry.name);
+		if (entry.isDirectory()) {
+			files.push(...collectVueFiles(full));
+		} else if (entry.name.endsWith('.vue')) {
+			files.push(full);
+		}
+	}
+	return files;
 }
 
 const load = (name: string): Record<string, string> => flatten(JSON.parse(readFileSync(new URL(`../locales/${name}.json`, import.meta.url), 'utf8')) as Tree);
@@ -33,4 +48,20 @@ describe('locales', () => {
 			assert.deepEqual(Object.entries(strings).filter(([, value]) => /^\([a-z]{2}_[A-Z]{2}\)/.test(value)).map(([key]) => key), []);
 		});
 	}
+
+	it('every static $t/t key referenced in app/**/*.vue exists in en_US', () => {
+		const appDir = fileURLToPath(new URL('../app', import.meta.url));
+		const missing: string[] = [];
+		const keyRe = /(?:\$t|\bt)\(\s*'([a-z0-9_]+(?:\.[a-z0-9_]+)*)'/g;
+		for (const file of collectVueFiles(appDir)) {
+			const src = readFileSync(file, 'utf8');
+			for (const match of src.matchAll(keyRe)) {
+				const key = match[1];
+				if (key && !(key in en)) {
+					missing.push(`${key} (${file})`);
+				}
+			}
+		}
+		assert.deepEqual(missing, [], 'missing i18n keys referenced in Vue templates');
+	});
 });
